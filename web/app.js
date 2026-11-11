@@ -1,6 +1,7 @@
 // vesuvius-lectiones — interface locale (sans dépendance).
 
 import { vueEdition } from './edition.js';
+import { vueOpus } from './opus.js';
 import { dims, echelleImage, estFermee, fr, geometrieCadre, geometriePreuve, ligneProche, pointFin, positionSurLigne, pxParMm, recalculer, signeCorrespondant } from './geometrie.js';
 
 const TRANSLIT = { a: 'Α', b: 'Β', g: 'Γ', d: 'Δ', e: 'Ε', z: 'Ζ', h: 'Η', q: 'Θ', i: 'Ι', k: 'Κ', l: 'Λ', m: 'Μ', n: 'Ν', c: 'Ξ', o: 'Ο', p: 'Π', r: 'Ρ', s: 'Σ', j: 'Ϲ', t: 'Τ', u: 'Υ', f: 'Φ', x: 'Χ', y: 'Ψ', w: 'Ω' };
@@ -9,7 +10,7 @@ const STATUTS = { sure: 'sûre', pointee: 'douteuse (pointée)', trace: 'trace i
 const SENS = { pour: 'pour', contre: 'contre', observation: 'observation' };
 const POINT = '̣';
 
-let E = { auteur: '', images: [], signes: [], preuves: [], rangees: [], projet: [], lignes: [] };
+let E = { auteur: '', images: [], signes: [], preuves: [], rangees: [], projet: [], lignes: [], propositions: [] };
 const ui = { vue: 'transcription', image: null, signe: null, preuve: null, zoom: 1, historique: null, outil: 'cadre', trace: [] };
 
 // ---------- utilitaires ----------
@@ -255,6 +256,7 @@ function rendre() {
   if (ui.vue === 'transcription') app.append(h('div', { class: 'disposition deux' }, vueTranscription(), panneau()));
   else if (ui.vue === 'images') app.append(h('div', { class: 'disposition trois' }, listeImages(), vueImage(), panneau()));
   else if (ui.vue === 'edition') app.append(vueEdition(contexte()));
+  else if (ui.vue === 'opus') app.append(vueOpus(contexte()));
   else app.append(vueGit());
   if (defilement && $('.panneau')) $('.panneau').scrollTop = defilement;
   if (vue && $('.cadre-defilant')) [$('.cadre-defilant').scrollLeft, $('.cadre-defilant').scrollTop] = vue;
@@ -971,6 +973,7 @@ function contexte() {
   return {
     E, h, leyde, lacuneTexte, signesDe, rangees, retenue, preuvesDe, image, signe, positionTexte, positionFin,
     vignette, chargerImage, STATUTS, SENS, STATUTS_RESTITUTION, POINT, dateCourte, rangeeObj, sauver, champ, toast,
+    rendre, rafraichirGit, ajouterCandidats,
   };
 }
 
@@ -1011,7 +1014,7 @@ function vueGit() {
 // ---------- navigation ----------
 function route() {
   const [, vue, id] = location.hash.split('/');
-  ui.vue = ['transcription', 'images', 'edition', 'git'].includes(vue) ? vue : 'transcription';
+  ui.vue = ['transcription', 'images', 'opus', 'edition', 'git'].includes(vue) ? vue : 'transcription';
   if (ui.vue === 'images') {
     ui.image = id || ui.image || E.images[0]?.id || null;
     if (!image(ui.image)) ui.image = E.images[0]?.id || null;
@@ -1033,7 +1036,7 @@ window.addEventListener('hashchange', route);
   }
   const erreurs = Object.values(E).flat().filter((o) => o && o._erreur);
   if (erreurs.length) toast(`${erreurs.length} fichier(s) illisible(s) : ${erreurs.map((o) => o.id).join(', ')}`, true);
-  for (const c of ['images', 'signes', 'preuves', 'rangees', 'projet', 'lignes']) E[c] = (E[c] || []).filter((o) => !o._erreur);
+  for (const c of ['images', 'signes', 'preuves', 'rangees', 'projet', 'lignes', 'propositions']) E[c] = (E[c] || []).filter((o) => !o._erreur);
   route();
   rafraichirGit();
   recalculerTout();

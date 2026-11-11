@@ -7,13 +7,19 @@ Git fusionne sans peine le travail de plusieurs membres.
 """
 
 import argparse
+import base64
 import errno
+import glob
 import json
 import mimetypes
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
+import time
+from datetime import datetime, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
@@ -22,10 +28,122 @@ RACINE = Path(__file__).resolve().parent
 DATA = RACINE / "data"
 IMAGES = RACINE / "images"
 WEB = RACINE / "web"
-COLLECTIONS = ("images", "signes", "preuves", "rangees", "projet", "lignes")
+COLLECTIONS = ("images", "signes", "preuves", "rangees", "projet", "lignes", "propositions")
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
 EXT_IMAGES = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
 TAILLE_MAX = 200 * 1024 * 1024
+
+# --- Opus 5.5 via la CLI Claude Code, sur l'abonnement de chaque membre ---
+MODELE_OPUS = "claude-opus-5-5"
+EFFORTS = ("low", "medium", "high", "xhigh", "max")
+DELAI_OPUS = 30 * 60  # secondes
+
+
+def trouver_claude():
+    """Chemin de la CLI : LECTIONES_CLAUDE, sinon `claude` dans le PATH ou aux emplacements
+    d'installation habituels, sinon la copie fournie avec l'application de bureau Claude."""
+    candidats = [os.environ.get("LECTIONES_CLAUDE"), shutil.which("claude")]
+    maison = Path.home()
+    candidats += [str(maison / ".local/bin/claude"), str(maison / ".claude/local/claude"),
+                  "/opt/homebrew/bin/claude", "/usr/local/bin/claude"]
+    for c in candidats:
+        if c and os.path.isfile(c) and os.access(c, os.X_OK):
+            return c
+    embarques = glob.glob(str(maison / "Library/Application Support/Claude*/claude-code/*/*/claude.app/Contents/MacOS/claude"))
+    def version(chemin):
+        m = re.search(r"/claude-code/(\d+(?:\.\d+)*)/", chemin)
+        return tuple(int(x) for x in m.group(1).split(".")) if m else ()
+    embarques.sort(key=lambda c: (version(c), os.path.getmtime(c)), reverse=True)
+    return embarques[0] if embarques else None
+
+
+def env_claude():
+    """Environnement propre pour la CLI : pas de clé d'API (l'abonnement est obligatoire)
+    ni les variables d'une éventuelle session Claude Code parente."""
+    env = dict(os.environ)
+    for k in list(env):
+        if k in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDECODE", "CLAUDE_PID", "CLAUDE_EFFORT"):
+            env.pop(k)
+        elif (k.startswith("CLAUDE_CODE_") or k.startswith("CLAUDE_AGENT_SDK")) and k != "CLAUDE_CODE_OAUTH_TOKEN":
+            env.pop(k)
+    return env
+
+
+def etat_claude():
+    chemin = trouver_claude()
+    if not chemin:
+        return {"chemin": None, "connecte": False, "message": "CLI Claude Code introuvable."}
+    etat = {"chemin": chemin, "connecte": False}
+    try:
+        v = subprocess.run([chemin, "--version"], capture_output=True, text=True, timeout=30, env=env_claude(), cwd=tempfile.gettempdir())
+        etat["version"] = v.stdout.strip()
+        a = subprocess.run([chemin, "auth", "status"], capture_output=True, text=True, timeout=30, env=env_claude(), cwd=tempfile.gettempdir())
+        info = json.loads(a.stdout or "{}")
+        etat.update({"connecte": bool(info.get("loggedIn")), "methode": info.get("authMethod"),
+                     "abonnement": info.get("subscriptionType") or info.get("subscription")})
+        if os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"):
+            etat["connecte"] = True
+            etat["methode"] = etat.get("methode") or "jeton d'abonnement (CLAUDE_CODE_OAUTH_TOKEN)"
+    except (OSError, subprocess.SubprocessError, json.JSONDecodeError) as e:
+        etat["message"] = f"Impossible d'interroger la CLI : {e}"
+    return etat
+
+
+def extraire_json(texte):
+    """Premier objet JSON d'un texte (éventuellement dans un bloc ```json)."""
+    if not texte:
+        return None
+    m = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", texte, re.S)
+    for bloc in ([m.group(1)] if m else []) + [texte[texte.find("{"):texte.rfind("}") + 1]]:
+        try:
+            return json.loads(bloc)
+        except (json.JSONDecodeError, ValueError):
+            continue
+    return None
+
+
+def appeler_opus(demande, auteur_nom):
+    chemin = trouver_claude()
+    if not chemin:
+        raise RuntimeError("CLI Claude Code introuvable : installez Claude Code puis connectez-vous (voir l'onglet Opus).")
+    effort = demande.get("effort") if demande.get("effort") in EFFORTS else "high"
+    dossier = tempfile.mkdtemp(prefix="lectiones-opus-")
+    try:
+        noms = []
+        for im in demande.get("images", [])[:40]:
+            nom = re.sub(r"[^A-Za-z0-9._-]+", "_", im.get("nom", "image.png"))[:80]
+            if not nom.endswith(".png"):
+                nom += ".png"
+            donnees = im.get("donnees", "")
+            donnees = donnees.split(",", 1)[1] if donnees.startswith("data:") else donnees
+            Path(dossier, nom).write_bytes(base64.b64decode(donnees))
+            noms.append(nom)
+        cmd = [chemin, "-p", "--model", MODELE_OPUS, "--effort", effort, "--output-format", "json",
+               "--no-session-persistence", "--strict-mcp-config", "--tools", "Read", "--allowedTools", "Read",
+               "--system-prompt", demande.get("systeme", "")]
+        if demande.get("schema"):
+            cmd += ["--json-schema", json.dumps(demande["schema"], ensure_ascii=False)]
+        debut = time.time()
+        r = subprocess.run(cmd, input=demande.get("prompt", ""), capture_output=True, text=True,
+                           timeout=DELAI_OPUS, env=env_claude(), cwd=dossier)
+        duree = round(time.time() - debut, 1)
+        try:
+            sortie = json.loads(r.stdout)
+        except json.JSONDecodeError:
+            raise RuntimeError((r.stderr or r.stdout or f"code {r.returncode}").strip()[:2000])
+        texte = sortie.get("result") or ""
+        if sortie.get("is_error"):
+            raise RuntimeError(texte or sortie.get("terminal_reason") or "erreur de la CLI")
+        reponse = sortie.get("structured_output") or extraire_json(texte)
+        return {
+            "modele": MODELE_OPUS, "effort": effort, "duree_s": duree,
+            "cout_equivalent_usd": sortie.get("total_cost_usd"),
+            "jetons": {k: (sortie.get("usage") or {}).get(k) for k in ("input_tokens", "output_tokens", "cache_read_input_tokens")},
+            "images_envoyees": noms, "reponse": reponse, "brut": texte if reponse is None else "",
+        }
+    finally:
+        shutil.rmtree(dossier, ignore_errors=True)
+
 
 
 def git(*args, verifier=False):
@@ -163,6 +281,8 @@ class Gestionnaire(SimpleHTTPRequestHandler):
                 return self.envoyer_json(json.loads(r.stdout))
             except json.JSONDecodeError:
                 return self.erreur(500, "version illisible")
+        if p == "/api/opus/etat":
+            return self.envoyer_json(etat_claude())
         if p == "/api/git/etat":
             r = git("status", "--porcelain=v1", "--branch")
             lignes = r.stdout.splitlines()
@@ -203,6 +323,28 @@ class Gestionnaire(SimpleHTTPRequestHandler):
         url = urlparse(self.path)
         p = unquote(url.path)
         q = parse_qs(url.query)
+        if p == "/api/opus":
+            try:
+                demande = self.corps_json()
+            except (json.JSONDecodeError, ValueError):
+                return self.erreur(400, "JSON invalide")
+            oid = demande.get("id", "")
+            if not ID_RE.match(oid):
+                return self.erreur(400, "identifiant invalide")
+            try:
+                resultat = appeler_opus(demande, auteur())
+            except subprocess.TimeoutExpired:
+                return self.erreur(504, f"Opus n'a pas répondu en {DELAI_OPUS // 60} minutes.")
+            except (RuntimeError, OSError, ValueError) as e:
+                return self.erreur(502, str(e))
+            fiche = {
+                "id": oid, "date": datetime.now(timezone.utc).isoformat(timespec="seconds"), "auteur": auteur(),
+                "rangees": demande.get("rangees", []), "consigne": demande.get("consigne", ""),
+                "prompt": demande.get("prompt", ""), "systeme": demande.get("systeme", ""),
+                "sources_images": demande.get("sources_images", []),
+                **resultat, "statuts": {},
+            }
+            return self.envoyer_json(ecrire_objet("propositions", oid, fiche))
         if p == "/api/televerser":
             base, ext = nom_fichier_sur((q.get("nom") or ["image.png"])[0])
             if ext not in EXT_IMAGES:

@@ -282,3 +282,42 @@ body.autonome .edition { margin: 24px auto; }
 .ed-alts li.probable { border-left-color: var(--accent); }
 .ed-alts li.possible { border-left-color: var(--trait); }
 .ed-role { font: 11px system-ui, sans-serif; color: var(--doux); text-transform: uppercase; letter-spacing: .04em; }
+
+/* Opus 5.5 */
+.vue-opus { height: 100%; overflow: auto; padding: 18px 22px 40px; }
+.opus-colonne { max-width: 980px; margin: 0 auto; }
+.opus-connexion { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--trait); background: var(--surface); }
+.opus-connexion.ok { color: var(--pour); }
+.opus-connexion.ko { border-color: var(--contre); }
+.opus-connexion code { background: var(--fond); padding: 1px 5px; border-radius: 4px; }
+.opus-formulaire { background: var(--surface); border: 1px solid var(--trait); border-radius: 10px; padding: 12px 14px; margin: 12px 0; }
+.opus-rangees { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; margin-bottom: 8px; }
+.opus-rangees .grec { font-size: 16px; letter-spacing: .05em; }
+.opus-options { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin-bottom: 8px; }
+.opus-options select { width: auto; }
+.opus-envoi { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.opus-chrono { font-variant-numeric: tabular-nums; color: var(--doux); }
+.opus-apercu { white-space: pre-wrap; font-size: 12px; background: var(--fond); padding: 10px; border-radius: 6px; max-height: 360px; overflow: auto; }
+.opus-historique-titre { margin-top: 26px; }
+.opus-appel { background: var(--surface); border: 1px solid var(--trait); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; }
+.opus-appel > summary { cursor: pointer; font-size: 13px; color: var(--doux); }
+.opus-appel > summary strong { color: var(--encre); }
+.opus-proposition { border-left: 4px solid var(--trait); padding: 6px 12px; margin: 12px 0; }
+.opus-proposition.statut-retenue { border-left-color: var(--pour); }
+.opus-proposition.statut-rejetee { opacity: .55; }
+.opus-prop-tete { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.opus-boutons { margin-left: auto; display: flex; gap: 4px; }
+.opus-confiance { font-size: 11px; padding: 1px 7px; border-radius: 10px; background: var(--fond); }
+.opus-confiance.conf-haute { background: #d8efd9; color: #1b5e20; }
+.opus-confiance.conf-faible { background: #f6dcda; color: #8c1d18; }
+.opus-texte { font-size: 22px; letter-spacing: .05em; margin: 6px 0 2px; }
+.opus-decoupage { font-size: 17px; margin: 0 0 6px; }
+.opus-lettres { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; }
+.opus-lettre .grec { font-size: 17px; font-weight: 600; }
+.opus-lettre.et-exclue { color: var(--contre); }
+.opus-lettre.et-nouvelle em { color: var(--accent); }
+.opus-attestations { font-size: 13px; margin: 6px 0; }
+.opus-objections, .opus-remarques { font-size: 13px; }
+.opus-contestations { font-size: 13px; }
+.opus-actions { margin-top: 6px; }
+input[type="checkbox"], input[type="radio"] { width: auto; margin: 0 2px 0 0; vertical-align: middle; }

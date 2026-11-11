@@ -3,7 +3,7 @@
 Atelier web local de déchiffrement d'un papyrus d'Herculanum (PHerc0358, site B, surface WL) :
 
 - registre des **hypothèses de lettres**, signe par signe, rattachées aux images qui les appuient ou les contredisent ;
-- **propositions de mots** demandées à Claude Opus 5.5 à partir des lettres établies et incertaines *(à venir)* ;
+- **propositions de mots** demandées à Claude Opus 5.5 à partir des lettres établies et incertaines, sur l'abonnement Claude de chacun ;
 - **rendu final** organisé : texte selon Leyde, apparat, justification de chaque lecture ; exports PDF, HTML, EpiDoc/TEI et LaTeX.
 
 Cadrage : [`docs/cahier-des-charges.md`](docs/cahier-des-charges.md).
@@ -42,6 +42,10 @@ On peut aussi écrire `--port 9000`, ou fixer la variable `LECTIONES_PORT=9000`.
   La lettre tapée devient une lecture du signe ; si une autre image donnait une autre lettre, les deux deviennent des lectures concurrentes. La qualité et le commentaire du cadre restent modifiables (cliquer deux fois sur le cadre).
 - **Transcription automatique** : les signes cadrés se rangent d'eux-mêmes dans leur rangée, par distance à la fin de ligne (moyenne de leurs cadres). Les espaces vides deviennent des **lacunes automatiques** (marquées « auto »), entre deux signes et avant la fin de ligne : largeur de l'espace ÷ pas moyen d'une lettre (largeur moyenne + 20 %), avec une fourchette de ±20 %. Modifier une lacune automatique la fige ; une lacune automatique supprimée réapparaît au prochain calcul. Les signes ajoutés à la main dans la Transcription ne sont pas pris en compte dans ce calcul.
 - **Restitution par rangée** : sous le titre de chaque rangée, une restitution en Leyde (`[ ]` pour les lettres suppléées, bouton « point souscrit »), son statut (proposée, retenue, écartée) et sa justification.
+- **Opus 5.5** : propositions de mots par Claude Opus 5.5.
+  - **Prérequis (une fois par membre)** : installer Claude Code (`curl -fsSL https://claude.ai/install.sh | bash`) puis se connecter avec son compte Claude Pro ou Max : `claude auth login`. L'atelier appelle `claude -p` sur cet abonnement ; une clé d'API éventuellement présente dans l'environnement est ignorée. L'onglet indique si la connexion est faite. Autre emplacement de la CLI : variable `LECTIONES_CLAUDE`.
+  - On choisit les rangées, une consigne facultative et l'effort. L'atelier envoie la description de chaque signe (lecture, candidats probables et possibles, exclus avec motif, position depuis la fin de ligne, lacunes), une bande d'image par rangée et la meilleure découpe de chaque signe douteux (30 images au plus). Opus répond en JSON structuré : restitutions classées, découpage en mots, sens, confiance, lettres supposées, attestations (« à vérifier » quand il n'est pas sûr), objections et lectures contestées.
+  - Chaque appel est conservé dans `data/propositions/` (texte envoyé, réponse, durée). On peut retenir, rejeter ou rouvrir chaque proposition, ajouter une lettre supposée ou contestée comme candidat possible du signe, et reporter la proposition comme restitution des rangées (statut « proposée »). L'Édition reprend les propositions retenues ou à examiner.
 - **Édition** : le rendu final, construit à partir des données à chaque ouverture :
   - en-tête (titre, contributeurs, commit des données, bilan des signes) ;
   - texte diplomatique aligné sur la fin de ligne, avec la restitution en regard ;
@@ -63,6 +67,7 @@ data/preuves/<id>.json   cadre (fractions de l'image), signe, sens, lettre visé
 data/rangees/r-<n>.json  restitution d'une rangée, statut, justification
 data/projet/projet.json  titre, sigle et présentation de l'édition
 data/lignes/<id>.json    ligne tracée sur une image : rangée, points (le dernier = fin de ligne)
+data/propositions/<id>.json  appel à Opus 5.5 : texte envoyé, réponse, décisions de l'équipe
 ```
 
 L'historique d'un signe (panneau → « Historique Git ») vient de `git log` sur son fichier.

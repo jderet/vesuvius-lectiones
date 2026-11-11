@@ -173,6 +173,16 @@ function rendre(c, d) {
         h('p', {}, h('strong', {}, ligne(l.r)), ' ', h('span', { class: 'grec' }, l.rest.restitution), ` — ${c.STATUTS_RESTITUTION[l.rest.statut] || ''}`),
         l.rest.justification ? h('p', { class: 'ed-arg' }, l.rest.justification) : null))) : null,
 
+    propositionsOpus(c).length ? h('section', {},
+      h('h2', {}, 'Propositions d\'Opus 5.5'),
+      h('p', { class: 'ed-note' }, 'Propositions de mots obtenues de Claude Opus 5.5 à partir des lectures ci-dessus, avec la décision de l\'équipe (les propositions rejetées ne sont pas reprises).'),
+      propositionsOpus(c).map(({ a, p, i, st }) => h('div', { class: 'ed-resti' },
+        h('p', {}, h('strong', {}, p.rangees.map((r) => ligne(r)).join(', ')), ' ', h('span', { class: 'grec' }, p.texte),
+          h('span', { class: 'ed-statut' }, ` — ${st === 'retenue' ? 'retenue' : 'à examiner'}, confiance ${p.confiance}, appel du ${new Date(a.date).toLocaleDateString('fr-FR')} (${a.auteur})`)),
+        h('p', { class: 'ed-arg' }, h('span', { class: 'grec' }, p.decoupage), ` : ${p.sens}`),
+        p.attestations.length ? h('p', { class: 'ed-arg' }, `Attestations : ${p.attestations.map((x) => x.reference).join(' ; ')}.`) : null,
+        p.objections ? h('p', { class: 'ed-arg' }, `Objections : ${p.objections}`) : null))) : null,
+
     h('section', {},
       h('h2', {}, 'Justification des lectures'),
       d.lignes.map((l) => h('div', { class: 'ed-ligne' },
@@ -192,6 +202,13 @@ function rendre(c, d) {
 
     h('footer', { class: 'ed-pied' }, `Produit avec vesuvius-lectiones le ${d.date.toLocaleString('fr-FR')}.`),
   ];
+}
+
+function propositionsOpus(c) {
+  return (c.E.propositions || [])
+    .flatMap((a) => (a.reponse?.propositions || []).map((p, i) => ({ a, p, i, st: a.statuts?.[i]?.statut || 'ouverte' })))
+    .filter((x) => x.st !== 'rejetee')
+    .sort((x, y) => (x.st === 'retenue' ? 0 : 1) - (y.st === 'retenue' ? 0 : 1) || (y.a.date || '').localeCompare(x.a.date || ''));
 }
 
 function ficheLacune(c, s) {
