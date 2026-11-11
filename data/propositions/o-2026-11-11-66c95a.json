@@ -1,0 +1,556 @@
+{
+  "id": "o-2026-11-11-66c95a",
+  "date": "2026-11-11T19:40:04+00:00",
+  "auteur": "jderet",
+  "mode": "paquet",
+  "en_attente": false,
+  "modele": "claude-opus-5-5",
+  "effort": "high",
+  "rangees": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "consigne": "",
+  "prompt": "Papyrus : PHerc. 0358.\nRangées transmises : R?1, R?2, R?3, R?4 (numérotation de l'équipe ; des numéros qui se suivent désignent des lignes consécutives).\nLargeur moyenne d'une lettre : 2,7 mm.\n\nChaque ligne est décrite de gauche à droite ; « fin −1 » est la dernière lettre avant la fin de ligne, qui est connue. Les identifiants entre crochets servent à désigner les signes dans ta réponse.\n\nR?1 — texte actuel (Leyde) : ..\n- [s-69a9aa57] fin −2, ≈ 5,33 mm de la fin (échelle provisoire) : trace illisible ; probables : Σ ; arguments : Σ : Lu sur « Site B, surface WL — zone entière, image d'examen ».\n- [s-1f0877b0] fin −1, ≈ 1,88 mm de la fin (échelle provisoire) : trace illisible ; probables : Ω ; arguments : Ω : Lu sur « Site B, surface WL — zone entière, image d'examen ».\n\nR?2 — texte actuel (Leyde) : ..Γ̣Ο̣ΝΟ̣Υ\n- [s-4661a451] fin −7, ≈ 21,7 mm de la fin (échelle provisoire) : trace illisible ; probables : Ε ; arguments : Ε : Lu sur « Site B, surface WL — zone entière, image d'examen ».\n- [s-5e540433] fin −6, ≈ 18,78 mm de la fin (échelle provisoire) : trace illisible ; probables : Ρ, Ο ; arguments : Ρ : Lu sur « Site B, surface WL — zone entière, image d'examen ».\n- [s-c584fe65] fin −5, ≈ 15,83 mm de la fin (échelle provisoire) : lettre douteuse Γ ; arguments : Γ : Lu sur « Site B, surface WL — zone entière, image d'examen ».\n- [s-12158f39] fin −4, ≈ 13,35 mm de la fin (échelle provisoire) : lettre douteuse Ο ; arguments : Ο : Lu sur « Site B, surface WL — zone entière, image d'examen ».\n- [s-wl-a] fin −3, ≈ 10,09 mm de la fin (échelle provisoire) : lettre sûre Ν ; arguments : Ν : Lu sur « Site B, surface WL — zone entière, image d'examen ». ; note : Mesures reprises de la légende de l'image d'examen WL (zone entière). Rangée = hypothèse R?2.\n- [s-wl-o] fin −2, ≈ 5,41 mm de la fin (échelle provisoire) : lettre douteuse Ο ; arguments : Ο : Lu sur « Site B, surface WL — zone entière, image d'examen ». ; note : Signe séparé du signe b : le cadre lu Ο, entre a et b, lui avait été rattaché par erreur.\n- [s-wl-b] fin −1, ≈ 1,93 mm de la fin (échelle provisoire) : lettre sûre Υ ; note : Mesures reprises de la légende de l'image d'examen WL (zone entière). Rangée = hypothèse R?2.\n\nR?3 — texte actuel (Leyde) : ..Α̣[ c. 1–2 ]Η̣[ c. 0–1 ]Α̣..Ν̣Α\n- [s-a5971270] fin −10 à −12, ≈ 24,88 mm de la fin (échelle provisoire) : trace illisible\n- [s-697f8d45] fin −9 à −11, ≈ 23,01 mm de la fin (échelle provisoire) : trace illisible ; possibles : Τ, Ι ; arguments : Τ : Lu sur « Site B, surface WL — zone entière, image d'examen ».\n- [s-df48743f] fin −8 à −10, ≈ 22,19 mm de la fin (échelle provisoire) : lettre douteuse Α ; arguments : Α : Lu sur « Site B, surface WL — zone entière, image d'examen ». Lu sur « image-1794393024003 ».\n- [s-708069df] fin −7 à −9 : lacune, 1 à 2 lettres\n- [s-wl-f] fin −6 à −7, ≈ 20,62 mm de la fin (échelle provisoire) : lettre douteuse Η ; possibles : Τ ; arguments : Η : Lu sur « Site B, surface WL — zone entière, image d'examen ». ; Τ : Lu sur « Site B, surface WL — zone entière, image d'examen ». ; note : Mesures reprises de la légende de l'image d'examen WL (zone entière). Rangée = hypothèse R?3.\n- [s-auto-r3-173] fin −6 : lacune, 0 à 1 lettres (3,9 mm)\n- [s-ebee8046] fin −5, ≈ 14,01 mm de la fin (échelle provisoire) : lettre douteuse Α ; arguments : Α : Lu sur « Site B, surface WL — zone entière, image d'examen ». Lu sur « image-1794389249347 ». Lu sur « image-1794393024003 ».\n- [s-676c3b12] fin −4, ≈ 10,75 mm de la fin (échelle provisoire) : trace illisible ; probables : Β ; arguments : Β : Lu sur « Site B, surface WL — zone entière, image d'examen ». Lu sur « image-1794393024003 ».\n- [s-b7e4f906] fin −3, ≈ 8,61 mm de la fin (échelle provisoire) : trace illisible ; possibles : Κ, Α ; arguments : Κ : Lu sur « Site B, surface WL — zone entière, image d'examen ». ; Α : Lu sur « Site B, surface WL — zone entière, image d'examen ».\n- [s-94be942b] fin −2, ≈ 5,04 mm de la fin (échelle provisoire) : lettre douteuse Ν ; arguments : Ν : Lu sur « Site B, surface WL — zone entière, image d'examen ».\n- [s-wl-d] fin −1, ≈ 1,88 mm de la fin (échelle provisoire) : lettre sûre Α ; note : Mesures reprises de la légende de l'image d'examen WL (zone entière). Rangée = hypothèse R?3.\n\nR?4 — texte actuel (Leyde) : .[ c. 1–2 ]Γ[ c. 0–1 ]Ν̣.[ c. 1 ]..Ν\n- [s-63721daa] fin −9 à −11, ≈ 22,37 mm de la fin (échelle provisoire) : trace illisible ; probables : Λ, Α ; possibles : Ν ; arguments : Λ : Lu sur « image-1794393024003 ». ; Α : Lu sur « image-1794393024003 ».\n- [s-d06f4d91] fin −8 à −10 : lacune, 1 à 2 lettres\n- [s-wl-g] fin −7 à −8, ≈ 22,15 mm de la fin (échelle provisoire) : lettre sûre Γ ; note : Mesures reprises de la légende de l'image d'examen WL (zone entière). Rangée = hypothèse R?4.\n- [s-auto-r4-194] fin −7 : lacune, 0 à 1 lettres (2,3 mm)\n- [s-329ce0c6] fin −6, ≈ 16,37 mm de la fin (échelle provisoire) : lettre douteuse Ν ; arguments : Ν : Lu sur « Site B, surface WL — zone entière, image d'examen ».\n- [s-648d5d68] fin −5, ≈ 13,15 mm de la fin (échelle provisoire) : trace illisible\n- [s-auto-r4-109] fin −4 : lacune, c. 1 lettres (2,4 mm)\n- [s-e4f93e99] fin −3, ≈ 8,67 mm de la fin (échelle provisoire) : trace illisible ; probables : Γ, Τ, Π, Ρ, Β ; arguments : Γ : Lu sur « image-1794393024003 ». ; Τ : Lu sur « image-1794393024003 ». ; Π : Lu sur « image-1794393024003 ». ; Ρ : Lu sur « image-1794393024003 ». ; Β : Lu sur « image-1794393024003 ».\n- [s-f3c3329d] fin −2, ≈ 5,2 mm de la fin (échelle provisoire) : trace illisible ; probables : Ι ; arguments : Ι : Lu sur « image-1794393024003 ».\n- [s-602a8813] fin −1, ≈ 2,56 mm de la fin (échelle provisoire) : lettre sûre Ν ; arguments : Ν : Lu sur « Site B, surface WL — zone entière, image d'examen ».\n\nImages jointes (dossier images/ ; regarde-les avec l'outil Read) :\n- rangee-1.png : bande de la rangée R?1 sur « Site B, surface WL — zone entière, image d'examen » (fin de ligne à droite)\n- rangee-2.png : bande de la rangée R?2 sur « Site B, surface WL — zone entière, image d'examen » (fin de ligne à droite)\n- rangee-3.png : bande de la rangée R?3 sur « Site B, surface WL — zone entière, image d'examen » (fin de ligne à droite)\n- rangee-4.png : bande de la rangée R?4 sur « Site B, surface WL — zone entière, image d'examen » (fin de ligne à droite)\n- signe-s-69a9aa57.png : signe [s-69a9aa57] (R?1, fin −2) au centre, sur « Site B, surface WL — zone entière, image d'examen », qualité 1/5\n- signe-s-1f0877b0.png : signe [s-1f0877b0] (R?1, fin −1) au centre, sur « Site B, surface WL — zone entière, image d'examen », qualité 1/5\n- signe-s-4661a451.png : signe [s-4661a451] (R?2, fin −7) au centre, sur « Site B, surface WL — zone entière, image d'examen », qualité 3/5\n- signe-s-5e540433.png : signe [s-5e540433] (R?2, fin −6) au centre, sur « Site B, surface WL — zone entière, image d'examen », qualité 3/5\n- signe-s-c584fe65.png : signe [s-c584fe65] (R?2, fin −5) au centre, sur « Site B, surface WL — zone entière, image d'examen », qualité 3/5\n- signe-s-12158f39.png : signe [s-12158f39] (R?2, fin −4) au centre, sur « Site B, surface WL — zone entière, image d'examen », qualité 3/5\n- signe-s-wl-o.png : signe [s-wl-o] (R?2, fin −2) au centre, sur « Site B, surface WL — zone entière, image d'examen », qualité 3/5\n- signe-s-a5971270.png : signe [s-a5971270] (R?3, fin −10 à −12) au centre, sur « image-1794393024003 », qualité 3/5\n- signe-s-697f8d45.png : signe [s-697f8d45] (R?3, fin −9 à −11) au centre, sur « Site B, surface WL — zone entière, image d'examen », qualité 3/5\n- signe-s-df48743f.png : signe [s-df48743f] (R?3, fin −8 à −10) au centre, sur « Site B, surface WL — zone entière, image d'examen », qualité 3/5\n- signe-s-wl-f.png : signe [s-wl-f] (R?3, fin −6 à −7) au centre, sur « Site B, surface WL — zone entière, image d'examen », qualité 3/5\n- signe-s-ebee8046.png : signe [s-ebee8046] (R?3, fin −5) au centre, sur « image-1794393024003 », qualité 3/5\n- signe-s-676c3b12.png : signe [s-676c3b12] (R?3, fin −4) au centre, sur « image-1794393024003 », qualité 4/5\n- signe-s-b7e4f906.png : signe [s-b7e4f906] (R?3, fin −3) au centre, sur « Site B, surface WL — zone entière, image d'examen », qualité 3/5\n- signe-s-94be942b.png : signe [s-94be942b] (R?3, fin −2) au centre, sur « Site B, surface WL — zone entière, image d'examen », qualité 3/5\n- signe-s-63721daa.png : signe [s-63721daa] (R?4, fin −9 à −11) au centre, sur « image-1794393024003 », qualité 3/5\n- signe-s-329ce0c6.png : signe [s-329ce0c6] (R?4, fin −6) au centre, sur « Site B, surface WL — zone entière, image d'examen », qualité 2/5\n- signe-s-648d5d68.png : signe [s-648d5d68] (R?4, fin −5) au centre, sur « Site B, surface WL — zone entière, image d'examen », qualité 3/5\n- signe-s-e4f93e99.png : signe [s-e4f93e99] (R?4, fin −3) au centre, sur « Site B, surface WL — zone entière, image d'examen », qualité 3/5\n- signe-s-f3c3329d.png : signe [s-f3c3329d] (R?4, fin −2) au centre, sur « Site B, surface WL — zone entière, image d'examen », qualité 3/5\n\nÉcris l'objet JSON demandé (voir schema.json) dans reponse.json.",
+  "systeme": "Tu es un papyrologue et helléniste spécialiste des papyrus d'Herculanum (bibliothèque de la Villa des Papyrus, en grande partie des œuvres de Philodème de Gadara et d'autres textes épicuriens).\nOn te donne la lecture, signe par signe, de quelques lignes consécutives d'un rouleau carbonisé lu sur des images d'examen (tomographie, modèle de détection d'encre). L'écriture est une majuscule grecque continue, sans accents, sans esprits, sans séparation des mots. La fin de chaque ligne est connue ; les mots peuvent être coupés en fin de ligne, selon les règles de coupe syllabique.\nTa tâche : proposer des mots ou des restitutions compatibles avec les lettres vues.\n\nRègles :\n- Respecte les lettres sûres. Pour une lettre douteuse, préfère les candidats probables, puis les possibles. Une lettre exclue ne doit être réintroduite que si tu l'argumentes explicitement dans « contestations ».\n- Les nombres de lettres des lacunes sont des estimations (fourchettes) : reste dans la fourchette ou dis pourquoi tu en sors.\n- Si des images sont jointes, regarde-les avec l'outil Read avant de répondre ; elles peuvent te faire contester une lecture.\n- Classe tes propositions de la plus vraisemblable à la moins vraisemblable, et donne-en plusieurs quand le texte le permet, y compris partielles (un seul mot sûr vaut mieux qu'une phrase inventée).\n- Pour chaque mot rare ou décisif, cite des attestations précises (auteur, œuvre, passage ; Philodème en priorité, sinon d'autres auteurs, ou les dictionnaires LSJ, Montanari). N'invente jamais une référence : si tu n'es pas sûr d'un passage, écris « à vérifier ».\n- Écris en français. Le texte grec est en majuscules sans accents dans « texte » (conventions de Leyde : [ ] pour les lettres suppléées, point souscrit pour une lettre douteuse, lignes séparées par « | »), avec accents et espaces dans « decoupage ».",
+  "sources_images": [
+    {
+      "nom": "rangee-1.png",
+      "image": "i-wl-zone-entiere",
+      "ligne": "l-16448d95"
+    },
+    {
+      "nom": "rangee-2.png",
+      "image": "i-wl-zone-entiere",
+      "ligne": "l-424a3d2f"
+    },
+    {
+      "nom": "rangee-3.png",
+      "image": "i-wl-zone-entiere",
+      "ligne": "l-313d518c"
+    },
+    {
+      "nom": "rangee-4.png",
+      "image": "i-wl-zone-entiere",
+      "ligne": "l-68c79edd"
+    },
+    {
+      "nom": "signe-s-69a9aa57.png",
+      "image": "i-wl-zone-entiere",
+      "preuve": "p-34156c25",
+      "signe": "s-69a9aa57"
+    },
+    {
+      "nom": "signe-s-1f0877b0.png",
+      "image": "i-wl-zone-entiere",
+      "preuve": "p-3ebe1166",
+      "signe": "s-1f0877b0"
+    },
+    {
+      "nom": "signe-s-4661a451.png",
+      "image": "i-wl-zone-entiere",
+      "preuve": "p-5f3f1d34",
+      "signe": "s-4661a451"
+    },
+    {
+      "nom": "signe-s-5e540433.png",
+      "image": "i-wl-zone-entiere",
+      "preuve": "p-b05b094a",
+      "signe": "s-5e540433"
+    },
+    {
+      "nom": "signe-s-c584fe65.png",
+      "image": "i-wl-zone-entiere",
+      "preuve": "p-351aafb7",
+      "signe": "s-c584fe65"
+    },
+    {
+      "nom": "signe-s-12158f39.png",
+      "image": "i-wl-zone-entiere",
+      "preuve": "p-77a0340d",
+      "signe": "s-12158f39"
+    },
+    {
+      "nom": "signe-s-wl-o.png",
+      "image": "i-wl-zone-entiere",
+      "preuve": "p-88906f9c",
+      "signe": "s-wl-o"
+    },
+    {
+      "nom": "signe-s-a5971270.png",
+      "image": "i-66c58fe2",
+      "preuve": "p-14dd0120",
+      "signe": "s-a5971270"
+    },
+    {
+      "nom": "signe-s-697f8d45.png",
+      "image": "i-wl-zone-entiere",
+      "preuve": "p-63303d1d",
+      "signe": "s-697f8d45"
+    },
+    {
+      "nom": "signe-s-df48743f.png",
+      "image": "i-wl-zone-entiere",
+      "preuve": "p-2b5900a5",
+      "signe": "s-df48743f"
+    },
+    {
+      "nom": "signe-s-wl-f.png",
+      "image": "i-wl-zone-entiere",
+      "preuve": "p-wl-f",
+      "signe": "s-wl-f"
+    },
+    {
+      "nom": "signe-s-ebee8046.png",
+      "image": "i-66c58fe2",
+      "preuve": "p-e9cc6af5",
+      "signe": "s-ebee8046"
+    },
+    {
+      "nom": "signe-s-676c3b12.png",
+      "image": "i-66c58fe2",
+      "preuve": "p-4595b8bc",
+      "signe": "s-676c3b12"
+    },
+    {
+      "nom": "signe-s-b7e4f906.png",
+      "image": "i-wl-zone-entiere",
+      "preuve": "p-a1bcf1cf",
+      "signe": "s-b7e4f906"
+    },
+    {
+      "nom": "signe-s-94be942b.png",
+      "image": "i-wl-zone-entiere",
+      "preuve": "p-62fdc810",
+      "signe": "s-94be942b"
+    },
+    {
+      "nom": "signe-s-63721daa.png",
+      "image": "i-66c58fe2",
+      "preuve": "p-452abd0c",
+      "signe": "s-63721daa"
+    },
+    {
+      "nom": "signe-s-329ce0c6.png",
+      "image": "i-wl-zone-entiere",
+      "preuve": "p-a76fb93b",
+      "signe": "s-329ce0c6"
+    },
+    {
+      "nom": "signe-s-648d5d68.png",
+      "image": "i-wl-zone-entiere",
+      "preuve": "p-3775958f",
+      "signe": "s-648d5d68"
+    },
+    {
+      "nom": "signe-s-e4f93e99.png",
+      "image": "i-wl-zone-entiere",
+      "preuve": "p-25a27a42",
+      "signe": "s-e4f93e99"
+    },
+    {
+      "nom": "signe-s-f3c3329d.png",
+      "image": "i-wl-zone-entiere",
+      "preuve": "p-134d403c",
+      "signe": "s-f3c3329d"
+    }
+  ],
+  "images_envoyees": [
+    "rangee-1.png",
+    "rangee-2.png",
+    "rangee-3.png",
+    "rangee-4.png",
+    "signe-s-69a9aa57.png",
+    "signe-s-1f0877b0.png",
+    "signe-s-4661a451.png",
+    "signe-s-5e540433.png",
+    "signe-s-c584fe65.png",
+    "signe-s-12158f39.png",
+    "signe-s-wl-o.png",
+    "signe-s-a5971270.png",
+    "signe-s-697f8d45.png",
+    "signe-s-df48743f.png",
+    "signe-s-wl-f.png",
+    "signe-s-ebee8046.png",
+    "signe-s-676c3b12.png",
+    "signe-s-b7e4f906.png",
+    "signe-s-94be942b.png",
+    "signe-s-63721daa.png",
+    "signe-s-329ce0c6.png",
+    "signe-s-648d5d68.png",
+    "signe-s-e4f93e99.png",
+    "signe-s-f3c3329d.png"
+  ],
+  "reponse": {
+    "propositions": [
+      {
+        "rangees": [
+          4
+        ],
+        "texte": "[ΕΥ]Λ̣[Ο]Γ[Ο]Ν̣Ε̣[Σ]Τ̣Ι̣Ν",
+        "decoupage": "[εὔ]λ[ο]γ[ό]ν ἐ[σ]τιν",
+        "sens": "« … il est raisonnable / il est vraisemblable … »",
+        "confiance": "moyenne",
+        "lettres": [
+          {
+            "signe": "s-63721daa",
+            "lettre": "Λ"
+          },
+          {
+            "signe": "s-d06f4d91",
+            "lettre": "Ο"
+          },
+          {
+            "signe": "s-auto-r4-194",
+            "lettre": "Ο"
+          },
+          {
+            "signe": "s-329ce0c6",
+            "lettre": "Ν"
+          },
+          {
+            "signe": "s-648d5d68",
+            "lettre": "Ε"
+          },
+          {
+            "signe": "s-auto-r4-109",
+            "lettre": "Σ"
+          },
+          {
+            "signe": "s-e4f93e99",
+            "lettre": "Τ"
+          },
+          {
+            "signe": "s-f3c3329d",
+            "lettre": "Ι"
+          }
+        ],
+        "attestations": [
+          {
+            "reference": "LSJ s.v. εὔλογος II",
+            "note": "εὔλογόν ἐστι + inf. « il est raisonnable de » : tour très fréquent en prose philosophique hellénistique."
+          },
+          {
+            "reference": "Philodème, emplois de εὔλογον (De signis, De pietate, etc.)",
+            "note": "Le mot est courant chez Philodème ; passage précis à vérifier."
+          }
+        ],
+        "objections": "La fin -ΕΣΤΙΝ repose sur une seule lettre sûre (Ν final) et sur des candidats probables (Τ parmi Γ/Τ/Π/Ρ/Β, Ι) ; Ε pour s-648d5d68 n'est pas proposé par l'équipe mais la trace (deux points ronds) est compatible avec une panse arrondie. La syllabe ΕΥ est hors de la zone lue ; λόγον seul (sans préfixe) est aussi possible.",
+        "contestations": [
+          {
+            "signe": "s-648d5d68",
+            "lecture": "trace illisible",
+            "raison": "Je propose Ε : la trace en deux masses arrondies sur la même ligne est compatible avec une Ε lunaire et donne la séquence très attendue ΕΣΤΙΝ en fin de ligne."
+          }
+        ]
+      },
+      {
+        "rangees": [
+          4
+        ],
+        "texte": "Α̣[ΛΟ]Γ[Ο]Ν̣Ε̣[Σ]Τ̣Ι̣Ν",
+        "decoupage": "ἀ[λο]γ[ό]ν ἐ[σ]τιν",
+        "sens": "« … il est irrationnel / absurde … »",
+        "confiance": "moyenne",
+        "lettres": [
+          {
+            "signe": "s-63721daa",
+            "lettre": "Α"
+          },
+          {
+            "signe": "s-d06f4d91",
+            "lettre": "ΛΟ"
+          },
+          {
+            "signe": "s-auto-r4-194",
+            "lettre": "Ο"
+          },
+          {
+            "signe": "s-329ce0c6",
+            "lettre": "Ν"
+          },
+          {
+            "signe": "s-648d5d68",
+            "lettre": "Ε"
+          },
+          {
+            "signe": "s-auto-r4-109",
+            "lettre": "Σ"
+          },
+          {
+            "signe": "s-e4f93e99",
+            "lettre": "Τ"
+          },
+          {
+            "signe": "s-f3c3329d",
+            "lettre": "Ι"
+          }
+        ],
+        "attestations": [
+          {
+            "reference": "LSJ s.v. ἄλογος",
+            "note": "ἄλογόν ἐστι « il est absurde » ; usage polémique fréquent chez les épicuriens contre leurs adversaires (passages de Philodème à vérifier)."
+          }
+        ],
+        "objections": "Utilise la lacune s-d06f4d91 à son maximum (2 lettres). Mêmes réserves que la proposition précédente pour ΕΣΤΙΝ. Variante équivalente : [ΠΑΡΑ]Λ[Ο]Γ[Ο]Ν, [ΕΥ]Λ[Ο]Γ[Ο]Ν (ci-dessus) ou simple Λ[Ο]Γ[Ο]Ν.",
+        "contestations": [
+          {
+            "signe": "s-648d5d68",
+            "lecture": "trace illisible",
+            "raison": "Ε, comme dans la proposition précédente."
+          }
+        ]
+      },
+      {
+        "rangees": [
+          2
+        ],
+        "texte": "Ε̣Ρ̣Γ̣Ο̣ΝΟ̣Υ",
+        "decoupage": "ἔργον οὐ|",
+        "sens": "« … l'œuvre / la tâche (n'est) pas … »",
+        "confiance": "moyenne",
+        "lettres": [
+          {
+            "signe": "s-4661a451",
+            "lettre": "Ε"
+          },
+          {
+            "signe": "s-5e540433",
+            "lettre": "Ρ"
+          },
+          {
+            "signe": "s-c584fe65",
+            "lettre": "Γ"
+          },
+          {
+            "signe": "s-12158f39",
+            "lettre": "Ο"
+          },
+          {
+            "signe": "s-wl-o",
+            "lettre": "Ο"
+          }
+        ],
+        "attestations": [
+          {
+            "reference": "LSJ s.v. ἔργον",
+            "note": "Mot banal ; chez Philodème très fréquent (ἔργον τινός, « affaire de », « tâche propre de »)."
+          }
+        ],
+        "objections": "s-4661a451 est presque invisible sur l'image. La négation οὐ coupée en fin de ligne est banale mais rien ne la confirme ; s-wl-o (forme ouverte en C) pourrait aussi être Σ ou Ε (ἔργον σύ|ν…, ἔργον εὖ…).",
+        "contestations": []
+      },
+      {
+        "rangees": [
+          3
+        ],
+        "texte": "Τ̣Α̣[Υ]Τ̣Α̣Β̣Α̣Ν̣Α",
+        "decoupage": "ταῦτα βάνα|[υσα]",
+        "sens": "« … ces (activités) mécaniques, serviles … »",
+        "confiance": "faible",
+        "lettres": [
+          {
+            "signe": "s-697f8d45",
+            "lettre": "Τ"
+          },
+          {
+            "signe": "s-df48743f",
+            "lettre": "Α"
+          },
+          {
+            "signe": "s-708069df",
+            "lettre": "Υ"
+          },
+          {
+            "signe": "s-wl-f",
+            "lettre": "Τ"
+          },
+          {
+            "signe": "s-auto-r3-173",
+            "lettre": ""
+          },
+          {
+            "signe": "s-ebee8046",
+            "lettre": "Α"
+          },
+          {
+            "signe": "s-676c3b12",
+            "lettre": "Β"
+          },
+          {
+            "signe": "s-b7e4f906",
+            "lettre": "Α"
+          },
+          {
+            "signe": "s-94be942b",
+            "lettre": "Ν"
+          }
+        ],
+        "attestations": [
+          {
+            "reference": "Aristote, Politique VIII 2, 1337b8–15",
+            "note": "βάναυσον ἔργον : association ἔργον / βάναυσος, qui ferait écho à ἔργον de R?2."
+          },
+          {
+            "reference": "Aristote, Politique VIII 6, 1341b (sur la pratique musicale jugée banausique)",
+            "note": "Contexte musical/éducatif ; ligne exacte à vérifier."
+          },
+          {
+            "reference": "LSJ s.v. βάναυσος",
+            "note": "Emploi chez Philodème (De musica, Rhetorica) à vérifier."
+          }
+        ],
+        "objections": "Très hypothétique : repose sur Β (probable selon l'équipe) et Α pour s-b7e4f906 (possible). Variante : [ΚΑ]Ι ΤΑ ΒΑΝΑ|[ΥΣΑ] (καὶ τὰ βάναυσα), mais elle exigerait Κ pour s-697f8d45, non proposé. La coupe βάνα|υσ- est régulière (coupe avant la voyelle suivante, cf. coupes de type ΒΑ|ΝΑΥ- ou ΒΑΝΑΥ|ΣΑ ; βάνα|υσα est moins usuelle car elle sépare la diphtongue, ce qui est une objection sérieuse).",
+        "contestations": []
+      },
+      {
+        "rangees": [
+          3
+        ],
+        "texte": "Α̣Ν̣Α̣Ν̣Α",
+        "decoupage": "… ἂν ἀνα|[…]",
+        "sens": "« … (particule modale) ἄν, puis un composé en ἀνα- (ἀνα|γκ-, ἀνα|λογ-…) »",
+        "confiance": "faible",
+        "lettres": [
+          {
+            "signe": "s-ebee8046",
+            "lettre": "Α"
+          },
+          {
+            "signe": "s-676c3b12",
+            "lettre": "Ν"
+          },
+          {
+            "signe": "s-b7e4f906",
+            "lettre": "Α"
+          },
+          {
+            "signe": "s-94be942b",
+            "lettre": "Ν"
+          }
+        ],
+        "attestations": [],
+        "objections": "Remplace le Β probable par Ν. Les mots en ἀνα- coupés après ΑΝΑ sont très nombreux (ἀνα|γκαῖον, ἀνα|λογ-), d'où une proposition peu discriminante.",
+        "contestations": [
+          {
+            "signe": "s-676c3b12",
+            "lecture": "Β (probable)",
+            "raison": "Sur image-1794393024003, on voit deux hastes verticales parallèles, la droite plus faible et légèrement recourbée en haut, sans panses nettes : Ν (diagonale effacée) ou Η sont aussi compatibles que Β."
+          }
+        ]
+      },
+      {
+        "rangees": [
+          2
+        ],
+        "texte": "Ρ̣Ο̣ΓΟ̣ΝΟ̣Υ",
+        "decoupage": "[π]ρογόνου",
+        "sens": "« … de l'ancêtre … »",
+        "confiance": "faible",
+        "lettres": [
+          {
+            "signe": "s-4661a451",
+            "lettre": "Ρ"
+          },
+          {
+            "signe": "s-5e540433",
+            "lettre": "Ο"
+          },
+          {
+            "signe": "s-c584fe65",
+            "lettre": "Γ"
+          },
+          {
+            "signe": "s-12158f39",
+            "lettre": "Ο"
+          },
+          {
+            "signe": "s-wl-o",
+            "lettre": "Ο"
+          }
+        ],
+        "attestations": [
+          {
+            "reference": "LSJ s.v. πρόγονος",
+            "note": "Mot courant ; aucun parallèle philodéméen précis vérifié."
+          }
+        ],
+        "objections": "Exige Ρ pour s-4661a451, lu Ε par l'équipe (mais la trace est quasi nulle) ; Ο pour s-5e540433 figure parmi les probables. Variante analogue : [ἐκ]γόνου n'est pas compatible avec Ρ/Ο en −6.",
+        "contestations": [
+          {
+            "signe": "s-4661a451",
+            "lecture": "Ε (probable)",
+            "raison": "La découpe ne montre qu'une ombre diffuse ; Ρ n'est pas exclu par l'image."
+          }
+        ]
+      },
+      {
+        "rangees": [
+          1
+        ],
+        "texte": "Σ̣Ω̣",
+        "decoupage": "… ὅ]σω[ι] / ἔ]σω / fut. en -σω",
+        "sens": "Fin de mot en -σω (adverbe ἔσω, datif ὅσῳ avec iota adscrit reporté, ou futur/subjonctif en -σω).",
+        "confiance": "faible",
+        "lettres": [
+          {
+            "signe": "s-69a9aa57",
+            "lettre": "Σ"
+          },
+          {
+            "signe": "s-1f0877b0",
+            "lettre": "Ω"
+          }
+        ],
+        "attestations": [],
+        "objections": "Images de qualité 1/5 : pour s-1f0877b0 on voit un point haut et un trait bas incurvé remontant à droite, compatible avec la partie basse d'un Ω mais aussi avec d'autres lettres ; aucune restitution sérieuse possible.",
+        "contestations": []
+      }
+    ],
+    "remarques": "Images toutes examinées. R?2 : la séquence ..ΓΟΝΟΥ est nette sur la bande WL ; le « Γ » est surtout un long trait horizontal (Τ non exclu : τόνου / τὸν οὐ…). Le signe s-wl-o a une forme ouverte en C (Ο, Σ ou Ε). R?3 : le signe s-94be942b (Ν) semble formé de la masse ponctuée et de la haste « c » de la légende, la diagonale étant perdue ; s-wl-f montre deux traits (point + trait recourbé), compatible avec Τ autant qu'avec Η. R?4 : la fin -ΕΣΤΙΝ s'impose comme hypothèse de travail, et les lettres Λ … Γ … Ν donnent très naturellement (εὔ/ἄ)λογόν ἐστιν ; l'antithèse ἔργον (R?2) / λόγον (R?4) serait typique, mais reste conjecturale. Les rangées étant des fins de ligne isolées, aucune continuité syntaxique d'une ligne à l'autre n'est vérifiable."
+  },
+  "brut": "",
+  "statuts": {
+    "0": {
+      "statut": "retenue",
+      "par": "jderet",
+      "le": "2026-11-11T19:47:02.087Z"
+    },
+    "1": {
+      "statut": "retenue",
+      "par": "jderet",
+      "le": "2026-11-11T19:47:43.403Z"
+    },
+    "2": {
+      "statut": "retenue",
+      "par": "jderet",
+      "le": "2026-11-11T19:47:50.959Z"
+    },
+    "3": {
+      "statut": "rejetee",
+      "par": "jderet",
+      "le": "2026-11-11T19:48:33.840Z"
+    },
+    "4": {
+      "statut": "rejetee",
+      "par": "jderet",
+      "le": "2026-11-11T19:48:47.469Z"
+    },
+    "5": {
+      "statut": "retenue",
+      "par": "jderet",
+      "le": "2026-11-11T19:49:01.178Z"
+    },
+    "6": {
+      "statut": "retenue",
+      "par": "jderet",
+      "le": "2026-11-11T19:49:05.549Z"
+    }
+  },
+  "date_reponse": "2026-11-11T19:46:22.091Z",
+  "importe_par": "jderet",
+  "modifie_par": "jderet",
+  "modifie_le": "2026-11-11T19:49:05.549Z"
+}

@@ -7,14 +7,51 @@
   "cree_le": "2026-11-11T11:17:05.497Z",
   "etiquette": "",
   "statut": "trace",
-  "alternatives": [],
+  "alternatives": [
+    {
+      "lettre": "Τ",
+      "argument": "",
+      "auteur": "jderet",
+      "date": "2026-11-11T19:54:01.758Z",
+      "ecartee": false,
+      "raison": "",
+      "avis": "probable"
+    },
+    {
+      "lettre": "Γ",
+      "argument": "",
+      "auteur": "jderet",
+      "date": "2026-11-11T19:54:01.758Z",
+      "ecartee": false,
+      "raison": "",
+      "avis": "probable"
+    },
+    {
+      "lettre": "Π",
+      "argument": "",
+      "auteur": "jderet",
+      "date": "2026-11-11T19:54:01.758Z",
+      "ecartee": false,
+      "raison": "",
+      "avis": "probable"
+    },
+    {
+      "lettre": "Ξ",
+      "argument": "",
+      "auteur": "jderet",
+      "date": "2026-11-11T19:54:01.758Z",
+      "ecartee": false,
+      "raison": "",
+      "avis": "probable"
+    }
+  ],
   "mesures": {
     "hauteur_mm": null,
     "largeur_mm": null
   },
   "notes": "",
   "modifie_par": "jderet",
-  "modifie_le": "2026-11-11T11:17:05.521Z",
+  "modifie_le": "2026-11-11T19:54:01.758Z",
   "fin_mm": 24.88,
   "largeur_cadre_mm": 2,
   "fin_provisoire": true
