@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Serveur local de vesuvius-lectiones.
 
-Bibliothèque standard uniquement. Lancement : python3 serveur.py [--port 8358]
+Bibliothèque standard uniquement. Lancement : python3 serveur.py [PORT]  (défaut 8358, ou variable LECTIONES_PORT)
 Les données sont des fichiers JSON sous data/, un fichier par objet, pour que
 Git fusionne sans peine le travail de plusieurs membres.
 """
 
 import argparse
+import errno
 import json
 import mimetypes
+import os
 import re
 import subprocess
 import sys
@@ -244,13 +246,32 @@ class Gestionnaire(SimpleHTTPRequestHandler):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Atelier vesuvius-lectiones")
-    ap.add_argument("--port", type=int, default=8358)
+    defaut = os.environ.get("LECTIONES_PORT", "8358")
+    ap = argparse.ArgumentParser(
+        description="Atelier vesuvius-lectiones",
+        epilog="Port : argument, sinon --port, sinon variable LECTIONES_PORT, sinon 8358. 0 = un port libre au hasard.")
+    ap.add_argument("port_pos", nargs="?", type=int, metavar="PORT", help="port d'écoute (ex. 9000)")
+    ap.add_argument("--port", type=int, default=None, help=f"port d'écoute (défaut : {defaut})")
     args = ap.parse_args()
+    try:
+        port = args.port_pos if args.port_pos is not None else args.port if args.port is not None else int(defaut)
+    except ValueError:
+        ap.error(f"LECTIONES_PORT invalide : {defaut!r}")
+    if not 0 <= port <= 65535:
+        ap.error(f"port hors limites : {port} (0 à 65535)")
     for c in COLLECTIONS:
         (DATA / c).mkdir(parents=True, exist_ok=True)
-    serveur = ThreadingHTTPServer(("127.0.0.1", args.port), Gestionnaire)
-    print(f"vesuvius-lectiones : http://127.0.0.1:{args.port}  (Ctrl+C pour arrêter)")
+    try:
+        serveur = ThreadingHTTPServer(("127.0.0.1", port), Gestionnaire)
+    except OSError as e:
+        if e.errno in (errno.EADDRINUSE, errno.EACCES):
+            raison = "déjà utilisé" if e.errno == errno.EADDRINUSE else "réservé (choisissez un port au-dessus de 1024)"
+            sys.exit(f"Le port {port} est {raison}. Choisissez-en un autre, par exemple :\n"
+                     f"  python3 serveur.py {port + 1 if port >= 1024 else 9000}\n"
+                     f"ou laissez le système en choisir un libre : python3 serveur.py 0")
+        raise
+    port = serveur.server_address[1]
+    print(f"vesuvius-lectiones : http://127.0.0.1:{port}  (Ctrl+C pour arrêter)", flush=True)
     try:
         serveur.serve_forever()
     except KeyboardInterrupt:

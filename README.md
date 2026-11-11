@@ -19,7 +19,15 @@ git lfs install
 python3 serveur.py
 ```
 
-Puis ouvrir <http://127.0.0.1:8358>. Votre nom d'auteur est celui de `git config user.name`.
+Puis ouvrir l'adresse affichée (par défaut <http://127.0.0.1:8358>). Votre nom d'auteur est celui de `git config user.name`.
+
+Choisir un autre port :
+
+```bash
+python3 serveur.py 9000
+```
+
+On peut aussi écrire `--port 9000`, ou fixer la variable `LECTIONES_PORT=9000`. Avec `0`, le système choisit un port libre. Si le port est déjà pris, le serveur le dit et propose le suivant.
 
 ## Utilisation
 
