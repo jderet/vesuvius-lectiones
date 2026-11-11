@@ -96,7 +96,7 @@ function signeDouteux(s) {
   return s.type !== 'lacune' && (s.statut !== 'sure' || !(s.alternatives || []).some((a) => !a.ecartee));
 }
 
-function construirePrompt(c, o, images) {
+function construirePrompt(c, o, images, paquet = false) {
   const L = [];
   const p = c.E.projet.find((x) => x.id === 'projet');
   L.push(`Papyrus : ${p?.titre || 'PHerc. 0358'}.`);
@@ -118,7 +118,7 @@ function construirePrompt(c, o, images) {
   }
   if (images.length) {
     L.push('');
-    L.push('Images jointes (dans le dossier courant ; lis-les avec l\'outil Read) :');
+    L.push(paquet ? 'Images jointes (dossier images/ ; regarde-les avec l\'outil Read) :' : 'Images jointes (dans le dossier courant ; lis-les avec l\'outil Read) :');
     for (const im of images) L.push(`- ${im.nom} : ${im.description}`);
   }
   if (o.consigne.trim()) {
@@ -126,7 +126,7 @@ function construirePrompt(c, o, images) {
     L.push(`Consigne particulière de l'équipe : ${o.consigne.trim()}`);
   }
   L.push('');
-  L.push('Réponds uniquement par l\'objet JSON demandé.');
+  L.push(paquet ? 'Écris l\'objet JSON demandé (voir schema.json) dans reponse.json.' : 'Réponds uniquement par l\'objet JSON demandé.');
   return L.join('\n');
 }
 
@@ -265,7 +265,91 @@ function formulaire(c) {
       h('button', { class: 'primaire', disabled: enCours || !o.rangees.size || !etat.connexion?.connecte, onclick: () => lancer(c) },
         enCours ? 'Opus 5.5 réfléchit…' : 'Demander à Opus 5.5'), chrono,
       h('span', { class: 'aide' }, ' Plusieurs minutes possibles ; l\'appel est décompté de votre abonnement.')),
+    h('div', { class: 'opus-envoi' },
+      h('button', { disabled: enCours || !o.rangees.size, onclick: () => telechargerPaquet(c) }, 'Télécharger le paquet pour Claude Code'),
+      h('span', { class: 'aide' }, ' Sans CLI : un ZIP (CLAUDE.md, prompt, images, schéma) à ouvrir comme dossier dans une session Claude Code de l\'application de bureau ; vous importez ensuite reponse.json ici.')),
     h('details', {}, h('summary', {}, 'Voir le texte envoyé'), apercu));
+}
+
+async function corpsDemande(c, paquet = false) {
+  const o = etat.options;
+  const { images, sources } = await preparerImages(c, o);
+  return {
+    id: `o-${new Date().toISOString().slice(0, 10)}-${crypto.randomUUID().slice(0, 6)}`,
+    rangees: [...o.rangees].sort((a, b) => a - b), consigne: o.consigne.trim(), effort: o.effort,
+    systeme: SYSTEME, schema: SCHEMA, prompt: construirePrompt(c, o, images, paquet), images, sources_images: sources,
+  };
+}
+
+async function telechargerPaquet(c) {
+  etat.enCours = true;
+  etat.debut = Date.now();
+  c.rendre();
+  try {
+    const corps = await corpsDemande(c, true);
+    const r = await fetch('/api/opus/paquet', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.erreur || `Erreur ${r.status}`);
+    const octets = Uint8Array.from(atob(j.zip), (x) => x.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([octets], { type: 'application/zip' }));
+    const lien = Object.assign(document.createElement('a'), { href: url, download: j.nom });
+    document.body.append(lien);
+    lien.click();
+    lien.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    c.E.propositions.push(j.fiche);
+    etat.ouvert = j.fiche.id;
+    c.toast(`${j.nom} téléchargé ; l'appel attend sa réponse ci-dessous.`);
+  } catch (e) {
+    c.toast(`Paquet : ${e.message}`, true);
+  } finally {
+    etat.enCours = null;
+    c.rendre();
+    c.rafraichirGit();
+  }
+}
+
+// Lit le JSON produit par Claude Code (fichier reponse.json ou texte collé, éventuellement entouré de ```).
+function lireReponse(texte) {
+  const debut = texte.indexOf('{'), fin = texte.lastIndexOf('}');
+  if (debut < 0 || fin < debut) throw new Error('aucun objet JSON trouvé');
+  let j;
+  try { j = JSON.parse(texte.slice(debut, fin + 1)); } catch (e) { throw new Error(`JSON invalide : ${e.message}`); }
+  if (!Array.isArray(j.propositions)) throw new Error('le champ « propositions » manque');
+  const requis = SCHEMA.properties.propositions.items.required;
+  j.propositions.forEach((p, i) => {
+    const manque = requis.filter((k) => p[k] == null);
+    if (manque.length) throw new Error(`proposition ${i + 1} : champ(s) manquant(s) ${manque.join(', ')}`);
+    for (const k of ['rangees', 'lettres', 'attestations', 'contestations']) if (!Array.isArray(p[k])) throw new Error(`proposition ${i + 1} : « ${k} » doit être une liste`);
+  });
+  j.remarques ??= '';
+  return j;
+}
+
+function blocImport(c, a) {
+  const { h } = c;
+  const zone = h('textarea', { rows: 4, placeholder: 'ou collez ici le contenu de reponse.json' });
+  const importer = async (texte) => {
+    try {
+      a.reponse = lireReponse(texte);
+      a.en_attente = false;
+      a.date_reponse = new Date().toISOString();
+      a.importe_par = c.E.auteur;
+      etat.ouvert = a.id;
+      await c.sauver('propositions', a);
+      c.toast(`${a.reponse.propositions.length} proposition(s) importée(s).`);
+    } catch (e) {
+      c.toast(`Import : ${e.message}`, true);
+    }
+  };
+  return h('div', { class: 'opus-import' },
+    h('p', {}, h('strong', {}, 'En attente de réponse. '),
+      'Ouvrez le dossier décompressé dans une session Claude Code (application de bureau, modèle Opus 5.5), envoyez « Fais la tâche décrite dans CLAUDE.md. », puis importez le fichier reponse.json produit.'),
+    h('label', { class: 'bouton' }, 'Importer reponse.json',
+      h('input', { type: 'file', accept: '.json,application/json,text/plain', hidden: true,
+        onchange: async (e) => { const f = e.target.files[0]; if (f) await importer(await f.text()); } })),
+    zone,
+    h('button', { onclick: () => importer(zone.value) }, 'Importer le texte collé'));
 }
 
 async function lancer(c) {
@@ -274,12 +358,7 @@ async function lancer(c) {
   etat.debut = Date.now();
   c.rendre();
   try {
-    const { images, sources } = await preparerImages(c, o);
-    const corps = {
-      id: `o-${new Date().toISOString().slice(0, 10)}-${crypto.randomUUID().slice(0, 6)}`,
-      rangees: [...o.rangees].sort((a, b) => a - b), consigne: o.consigne.trim(), effort: o.effort,
-      systeme: SYSTEME, schema: SCHEMA, prompt: construirePrompt(c, o, images), images, sources_images: sources,
-    };
+    const corps = await corpsDemande(c);
     const r = await fetch('/api/opus', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.erreur || `Erreur ${r.status}`);
@@ -303,13 +382,23 @@ function carteAppel(c, a) {
   return h('details', { class: 'opus-appel', open: ouvert },
     h('summary', {},
       h('strong', {}, new Date(a.date).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })),
-      ` · ${a.auteur} · ${a.rangees.map((r) => `R?${r}`).join(', ')} · effort ${EFFORTS[a.effort] || a.effort} · ${Math.round(a.duree_s || 0)} s · ${props.length} proposition(s)`,
+      ` · ${a.auteur} · ${a.rangees.map((r) => `R?${r}`).join(', ')} · effort ${EFFORTS[a.effort] || a.effort}`,
+      a.mode === 'paquet' ? ' · via Claude Code (paquet)' : ` · ${Math.round(a.duree_s || 0)} s`,
+      a.en_attente ? ' · en attente' : ` · ${props.length} proposition(s)`,
       a.images_envoyees?.length ? ` · ${a.images_envoyees.length} image(s)` : ''),
     a.consigne ? h('p', { class: 'aide' }, `Consigne : ${a.consigne}`) : null,
-    a.reponse ? null : h('div', {}, h('p', { class: 'alerte' }, 'Réponse non structurée :'), h('pre', { class: 'opus-apercu' }, a.brut || '(vide)')),
+    a.en_attente ? blocImport(c, a)
+      : a.reponse ? null : h('div', {}, h('p', { class: 'alerte' }, 'Réponse non structurée :'), h('pre', { class: 'opus-apercu' }, a.brut || '(vide)')),
     props.map((p, i) => carteProposition(c, a, p, i)),
     a.reponse?.remarques ? h('p', { class: 'opus-remarques' }, h('strong', {}, 'Remarques : '), a.reponse.remarques) : null,
-    h('details', {}, h('summary', {}, 'Texte envoyé'), h('pre', { class: 'opus-apercu' }, a.prompt)));
+    h('details', {}, h('summary', {}, 'Texte envoyé'), h('pre', { class: 'opus-apercu' }, a.prompt)),
+    a.en_attente ? h('button', { class: 'lien', onclick: async () => {
+      if (!confirm('Supprimer cet appel en attente ?')) return;
+      await fetch(`/api/propositions/${a.id}`, { method: 'DELETE' });
+      c.E.propositions = c.E.propositions.filter((x) => x !== a);
+      c.rendre();
+      c.rafraichirGit();
+    } }, 'supprimer cet appel') : null);
 }
 
 const nomSigneId = (c, id) => { const s = c.signe(id); return s ? `R?${s.rangee}, ${c.positionTexte(s)}${s.etiquette ? ` (${s.etiquette})` : ''}` : `${id} (signe inconnu)`; };

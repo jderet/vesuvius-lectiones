@@ -321,3 +321,8 @@ body.autonome .edition { margin: 24px auto; }
 .opus-contestations { font-size: 13px; }
 .opus-actions { margin-top: 6px; }
 input[type="checkbox"], input[type="radio"] { width: auto; margin: 0 2px 0 0; vertical-align: middle; }
+label.bouton { display: inline-block; background: var(--surface); border: 1px solid var(--trait); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+label.bouton:hover { border-color: var(--accent); }
+.opus-formulaire .opus-envoi + .opus-envoi { margin-top: 8px; }
+.opus-import { display: grid; gap: 8px; justify-items: start; border: 1px dashed var(--accent); border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+.opus-import textarea { width: 100%; font-family: ui-monospace, monospace; font-size: 12px; }

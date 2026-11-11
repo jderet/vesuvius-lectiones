@@ -19,6 +19,8 @@ import subprocess
 import sys
 import tempfile
 import time
+import io
+import zipfile
 from datetime import datetime, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -144,6 +146,58 @@ def appeler_opus(demande, auteur_nom):
     finally:
         shutil.rmtree(dossier, ignore_errors=True)
 
+
+def paquet_opus(demande, oid):
+    """ZIP à ouvrir comme dossier dans une session Claude Code (application de bureau)."""
+    racine = f"lectiones-opus-{oid}"
+    effort = demande.get("effort") if demande.get("effort") in EFFORTS else "high"
+    images = []
+    tampon = io.BytesIO()
+    with zipfile.ZipFile(tampon, "w", zipfile.ZIP_DEFLATED) as z:
+        for im in demande.get("images", [])[:40]:
+            nom = re.sub(r"[^A-Za-z0-9._-]+", "_", im.get("nom", "image.png"))[:80]
+            if not nom.endswith(".png"):
+                nom += ".png"
+            donnees = im.get("donnees", "")
+            donnees = donnees.split(",", 1)[1] if donnees.startswith("data:") else donnees
+            z.writestr(f"{racine}/images/{nom}", base64.b64decode(donnees))
+            images.append(nom)
+        consignes = f"""# Tâche : proposer des mots pour le papyrus
+
+Ce dossier a été préparé par l'atelier Lectiones (appel `{oid}`). Il contient :
+
+- `prompt.md` : la lecture de l'équipe, signe par signe, et la liste des images ;
+- `images/` : {len(images)} découpe(s) d'images d'examen ;
+- `schema.json` : le schéma JSON que doit respecter ta réponse.
+
+## Ton rôle
+
+{demande.get("systeme", "").strip()}
+
+## Ce que tu dois faire
+
+1. Lis `prompt.md` en entier.
+2. Regarde chaque image du dossier `images/` avec l'outil Read avant de proposer quoi que ce soit.
+3. Écris ta réponse dans le fichier `reponse.json` : un seul objet JSON conforme à `schema.json`, sans texte autour ni clé supplémentaire. Les identifiants de signes cités (champs `signe`) doivent être ceux donnés entre crochets dans `prompt.md`.
+4. Vérifie que le fichier se lit (`python3 -m json.tool reponse.json`) et corrige-le si besoin.
+5. Tu peux chercher sur le web pour vérifier une attestation ; sinon, écris « à vérifier ». Ne modifie aucun autre fichier du dossier.
+6. Termine par un résumé de quelques lignes de tes propositions dans la conversation.
+"""
+        lisez = f"""# Faire tourner cette demande dans Claude Code (application de bureau)
+
+1. Décompressez ce fichier : vous obtenez le dossier `{racine}`.
+2. Dans l'application Claude, onglet **Code**, ouvrez une nouvelle session sur ce dossier.
+3. Choisissez le modèle **Opus 5.5** (effort conseillé : {effort}).
+4. Envoyez le message : « Fais la tâche décrite dans CLAUDE.md. »
+5. Quand Claude a écrit `reponse.json`, revenez dans l'atelier, onglet **Opus 5.5** : l'appel du {datetime.now().strftime("%d/%m/%Y %H:%M")} est « en attente de réponse ». Cliquez « Importer la réponse » et choisissez `reponse.json` (ou collez son contenu).
+
+`CLAUDE.md` est lu automatiquement par Claude Code : il contient le rôle et les règles données à Opus.
+"""
+        z.writestr(f"{racine}/CLAUDE.md", consignes)
+        z.writestr(f"{racine}/LISEZ-MOI.md", lisez)
+        z.writestr(f"{racine}/prompt.md", demande.get("prompt", ""))
+        z.writestr(f"{racine}/schema.json", json.dumps(demande.get("schema") or {}, ensure_ascii=False, indent=2))
+    return f"{racine}.zip", tampon.getvalue(), images, effort
 
 
 def git(*args, verifier=False):
@@ -323,6 +377,28 @@ class Gestionnaire(SimpleHTTPRequestHandler):
         url = urlparse(self.path)
         p = unquote(url.path)
         q = parse_qs(url.query)
+        if p == "/api/opus/paquet":
+            try:
+                demande = self.corps_json()
+            except (json.JSONDecodeError, ValueError):
+                return self.erreur(400, "JSON invalide")
+            oid = demande.get("id", "")
+            if not ID_RE.match(oid):
+                return self.erreur(400, "identifiant invalide")
+            try:
+                nom, contenu, images, effort = paquet_opus(demande, oid)
+            except ValueError as e:
+                return self.erreur(400, f"image illisible : {e}")
+            fiche = {
+                "id": oid, "date": datetime.now(timezone.utc).isoformat(timespec="seconds"), "auteur": auteur(),
+                "mode": "paquet", "en_attente": True, "modele": MODELE_OPUS, "effort": effort,
+                "rangees": demande.get("rangees", []), "consigne": demande.get("consigne", ""),
+                "prompt": demande.get("prompt", ""), "systeme": demande.get("systeme", ""),
+                "sources_images": demande.get("sources_images", []), "images_envoyees": images,
+                "reponse": None, "brut": "", "statuts": {},
+            }
+            ecrire_objet("propositions", oid, fiche)
+            return self.envoyer_json({"fiche": fiche, "nom": nom, "zip": base64.b64encode(contenu).decode()})
         if p == "/api/opus":
             try:
                 demande = self.corps_json()
