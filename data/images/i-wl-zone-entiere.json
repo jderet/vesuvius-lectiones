@@ -12,5 +12,9 @@
   "tifxyz": "surfaces/PHerc0358_fable_avantbeta_WL.tifxyz",
   "notes": "Signes f et g (à gauche de la charnière) nouveaux et non relus à l'aveugle. Bande de la charnière et trous interpolés. Cadre orange : fenêtre de 4 cm² (26,3 × 15,1 mm nominaux).",
   "ajoutee_par": "import initial",
-  "ajoutee_le": "2026-11-11T10:00:00+01:00"
+  "ajoutee_le": "2026-11-11T10:00:00+01:00",
+  "largeur_px": 2000,
+  "hauteur_px": 1419,
+  "modifie_par": "jderet",
+  "modifie_le": "2026-11-11T08:45:43.864Z"
 }

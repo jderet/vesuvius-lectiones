@@ -1,0 +1,40 @@
+{
+  "id": "s-b7e4f906",
+  "type": "signe",
+  "rangee": 3,
+  "ordre": -8.5,
+  "cree_par": "jderet",
+  "cree_le": "2026-11-11T09:10:37.856Z",
+  "etiquette": "",
+  "statut": "trace",
+  "alternatives": [
+    {
+      "lettre": "Α",
+      "argument": "Lu sur « Site B, surface WL — zone entière, image d'examen ».",
+      "auteur": "jderet",
+      "date": "2026-11-11T09:10:37.856Z",
+      "ecartee": false,
+      "raison": "",
+      "avis": "probable"
+    },
+    {
+      "lettre": "Κ",
+      "argument": "Lu sur « Site B, surface WL — zone entière, image d'examen ».",
+      "auteur": "jderet",
+      "date": "2026-11-11T09:21:22.726Z",
+      "ecartee": false,
+      "raison": "",
+      "avis": "probable"
+    }
+  ],
+  "mesures": {
+    "hauteur_mm": null,
+    "largeur_mm": null
+  },
+  "notes": "",
+  "modifie_par": "jderet",
+  "modifie_le": "2026-11-11T09:22:06.851Z",
+  "fin_mm": 8.5,
+  "largeur_cadre_mm": 3.87,
+  "fin_provisoire": true
+}

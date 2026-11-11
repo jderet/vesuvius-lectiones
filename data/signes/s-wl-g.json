@@ -2,15 +2,29 @@
   "id": "s-wl-g",
   "type": "signe",
   "rangee": 4,
-  "ordre": 1,
+  "ordre": -21.88,
   "etiquette": "g",
-  "statut": "pointee",
-  "alternatives": [],
+  "statut": "sure",
+  "alternatives": [
+    {
+      "lettre": "Γ",
+      "argument": "",
+      "auteur": "jderet",
+      "date": "2026-11-11T09:01:13.636Z",
+      "ecartee": false,
+      "raison": ""
+    }
+  ],
   "mesures": {
     "hauteur_mm": 2.6,
     "largeur_mm": 3.3
   },
   "notes": "Mesures reprises de la légende de l'image d'examen WL (zone entière). Rangée = hypothèse R?4.",
   "cree_par": "import initial",
-  "cree_le": "2026-11-11T10:00:00+01:00"
+  "cree_le": "2026-11-11T10:00:00+01:00",
+  "modifie_par": "jderet",
+  "modifie_le": "2026-11-11T09:22:06.878Z",
+  "fin_mm": 21.88,
+  "largeur_cadre_mm": 2.93,
+  "fin_provisoire": true
 }

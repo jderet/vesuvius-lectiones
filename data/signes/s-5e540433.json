@@ -1,0 +1,31 @@
+{
+  "id": "s-5e540433",
+  "type": "signe",
+  "rangee": 2,
+  "ordre": -18.55,
+  "cree_par": "jderet",
+  "cree_le": "2026-11-11T09:21:59.389Z",
+  "etiquette": "",
+  "statut": "trace",
+  "alternatives": [
+    {
+      "lettre": "Ρ",
+      "argument": "Lu sur « Site B, surface WL — zone entière, image d'examen ».",
+      "auteur": "jderet",
+      "date": "2026-11-11T09:21:59.391Z",
+      "ecartee": false,
+      "raison": "",
+      "avis": "probable"
+    }
+  ],
+  "mesures": {
+    "hauteur_mm": null,
+    "largeur_mm": null
+  },
+  "notes": "",
+  "modifie_par": "jderet",
+  "modifie_le": "2026-11-11T09:22:06.890Z",
+  "fin_mm": 18.55,
+  "largeur_cadre_mm": 2.71,
+  "fin_provisoire": true
+}

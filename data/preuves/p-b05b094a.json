@@ -1,0 +1,20 @@
+{
+  "id": "p-b05b094a",
+  "image": "i-wl-zone-entiere",
+  "cadre": {
+    "x": 0.31287,
+    "y": 0.25505,
+    "l": 0.0731,
+    "h": 0.11677
+  },
+  "ligne": "l-424a3d2f",
+  "signe": "s-5e540433",
+  "sens": "pour",
+  "lettre": "Ρ",
+  "qualite": 3,
+  "commentaire": "",
+  "auteur": "jderet",
+  "date": "2026-11-11T09:21:59.391Z",
+  "modifie_par": "jderet",
+  "modifie_le": "2026-11-11T09:21:59.407Z"
+}

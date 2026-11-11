@@ -1,0 +1,30 @@
+{
+  "id": "s-94be942b",
+  "type": "signe",
+  "rangee": 3,
+  "ordre": -4.98,
+  "cree_par": "jderet",
+  "cree_le": "2026-11-11T08:59:12.927Z",
+  "etiquette": "",
+  "statut": "pointee",
+  "alternatives": [
+    {
+      "lettre": "Ν",
+      "argument": "Lu sur « Site B, surface WL — zone entière, image d'examen ».",
+      "auteur": "jderet",
+      "date": "2026-11-11T08:59:12.927Z",
+      "ecartee": false,
+      "raison": ""
+    }
+  ],
+  "mesures": {
+    "hauteur_mm": null,
+    "largeur_mm": null
+  },
+  "notes": "",
+  "modifie_par": "jderet",
+  "modifie_le": "2026-11-11T09:22:06.846Z",
+  "fin_mm": 4.98,
+  "largeur_cadre_mm": 2.67,
+  "fin_provisoire": true
+}
