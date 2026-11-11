@@ -171,3 +171,73 @@ dialog::backdrop { background: rgb(0 0 0 / .35); }
   .visionneuse { overflow: visible !important; }
   .cadre-defilant { max-height: 70vh; }
 }
+
+/* restitution par rangée */
+.rangee-titre details { display: inline; }
+.restitution summary { display: inline; cursor: pointer; color: var(--accent); }
+.restitution[open] .restitution-corps { display: block; }
+.restitution-corps { max-width: 640px; margin: 8px 0 4px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--trait); border-radius: 8px; color: var(--encre); font-size: 14px; }
+.restitution-corps .ligne { display: flex; gap: 6px; }
+.restitution-corps input.grec { font-size: 18px; }
+
+/* édition */
+.vue-edition { height: 100%; overflow: auto; padding: 0 22px 40px; }
+.barre-edition { position: sticky; top: 0; z-index: 2; background: var(--fond); padding: 12px 0; border-bottom: 1px solid var(--trait); max-width: 900px; margin: 0 auto 10px; }
+.boutons-export { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.barre-edition summary { cursor: pointer; color: var(--doux); font-size: 13px; }
+.barre-edition details[open] { padding-top: 8px; }
+.edition { max-width: 900px; margin: 0 auto; background: var(--surface); border: 1px solid var(--trait); border-radius: 10px; padding: 34px 44px; font-family: var(--grec); font-size: 15.5px; line-height: 1.55; }
+.edition h1 { font-size: 26px; margin: 0 0 4px; font-weight: 600; }
+.edition h2 { font-size: 19px; margin: 30px 0 10px; padding-bottom: 4px; border-bottom: 1px solid var(--trait); font-weight: 600; }
+.edition h3 { font-size: 15px; text-transform: none; letter-spacing: 0; color: var(--encre); margin: 18px 0 8px; }
+.ed-sous-titre { font-style: italic; margin: 0 0 10px; }
+.ed-meta, .ed-note, .ed-qui, .ed-pied { font-family: system-ui, -apple-system, sans-serif; font-size: 12.5px; color: var(--doux); }
+.ed-meta { margin: 2px 0; }
+.ed-resume { margin-top: 12px; }
+.ed-texte { border-collapse: collapse; width: 100%; }
+.ed-texte th { font: 600 12px system-ui, sans-serif; color: var(--doux); text-align: right; padding: 4px 10px; }
+.ed-texte th:last-child { text-align: left; }
+.ed-texte td { padding: 4px 10px; vertical-align: baseline; }
+.ed-texte .num { font: 12px system-ui, sans-serif; color: var(--doux); width: 40px; white-space: nowrap; }
+.ed-texte .diplo { text-align: right; font-size: 25px; letter-spacing: .06em; white-space: nowrap; }
+.ed-texte .resti { font-size: 21px; letter-spacing: .04em; border-left: 1px solid var(--trait); }
+.ed-texte .sig { cursor: pointer; }
+.ed-texte .sig:hover { color: var(--accent); }
+.ed-texte .lac { color: var(--doux); font-size: 17px; letter-spacing: 0; }
+.ed-statut { font: 11px system-ui, sans-serif; color: var(--doux); }
+.apparat p { margin: 4px 0; }
+.apparat .sep { color: var(--doux); }
+.ed-lieu { font: 12px system-ui, sans-serif; color: var(--doux); }
+.ed-arg { margin: 4px 0; }
+.ed-fiche { border-top: 1px solid var(--trait); padding: 12px 0; break-inside: avoid; }
+.ed-fiche.lacune { padding: 6px 0; color: var(--doux); }
+.ed-fiche-tete { display: flex; gap: 14px; align-items: center; }
+.ed-glyphe { font-size: 40px; min-width: 40px; text-align: center; }
+.ed-alts { list-style: none; padding: 0; margin: 8px 0; }
+.ed-alts li { margin: 4px 0; padding-left: 10px; border-left: 3px solid var(--trait); }
+.ed-alts li.retenue { border-left-color: var(--accent); }
+.ed-alts li.exclue { color: var(--doux); }
+.ed-alts li.exclue .lettre { text-decoration: line-through; }
+.ed-alts .lettre { font-size: 20px; }
+.ed-exclu { color: var(--contre); font-size: 13px; }
+.ed-preuves { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+.ed-preuves figure { margin: 0; width: 200px; font-size: 12.5px; border-top: 3px solid var(--obs); padding-top: 4px; break-inside: avoid; }
+.ed-preuves figure.sens-pour { border-top-color: var(--pour); }
+.ed-preuves figure.sens-contre { border-top-color: var(--contre); }
+.ed-preuves .vignette { margin-bottom: 4px; }
+.ed-source dl { display: grid; grid-template-columns: 170px 1fr; gap: 2px 12px; font-size: 13.5px; margin: 0; }
+.ed-source dt { color: var(--doux); }
+.ed-source dd { margin: 0; word-break: break-word; }
+.ed-pied { margin-top: 36px; }
+body.autonome .edition { margin: 24px auto; }
+
+@media print {
+  :root { --fond: #fff; --surface: #fff; --encre: #000; --doux: #444; --trait: #bbb; }
+  .entete, .sans-impression, #toast { display: none !important; }
+  body, #app, .vue-edition { display: block; height: auto; overflow: visible; padding: 0; background: #fff; }
+  .edition { border: 0; padding: 0; max-width: none; font-size: 11pt; }
+  .edition h2 { break-after: avoid; }
+  .ed-texte .diplo { font-size: 18pt; }
+  @page { margin: 2cm; }
+}
+.restitution-corps .ligne button { white-space: nowrap; }

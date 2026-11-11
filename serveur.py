@@ -20,7 +20,7 @@ RACINE = Path(__file__).resolve().parent
 DATA = RACINE / "data"
 IMAGES = RACINE / "images"
 WEB = RACINE / "web"
-COLLECTIONS = ("images", "signes", "preuves")
+COLLECTIONS = ("images", "signes", "preuves", "rangees", "projet")
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
 EXT_IMAGES = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
 TAILLE_MAX = 200 * 1024 * 1024
@@ -133,6 +133,8 @@ class Gestionnaire(SimpleHTTPRequestHandler):
         if p == "/api/etat":
             return self.envoyer_json({
                 "auteur": auteur(),
+                "commit": git("rev-parse", "--short", "HEAD").stdout.strip(),
+                "modifie": bool(git("status", "--porcelain", "data").stdout.strip()),
                 **{c: lire_collection(c) for c in COLLECTIONS},
             })
         if p == "/api/historique":

@@ -1,12 +1,14 @@
 // vesuvius-lectiones — interface locale (sans dépendance).
 
+import { vueEdition } from './edition.js';
+
 const TRANSLIT = { a: 'Α', b: 'Β', g: 'Γ', d: 'Δ', e: 'Ε', z: 'Ζ', h: 'Η', q: 'Θ', i: 'Ι', k: 'Κ', l: 'Λ', m: 'Μ', n: 'Ν', c: 'Ξ', o: 'Ο', p: 'Π', r: 'Ρ', s: 'Σ', j: 'Ϲ', t: 'Τ', u: 'Υ', f: 'Φ', x: 'Χ', y: 'Ψ', w: 'Ω' };
 const PALETTE = 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣϹΤΥΦΧΨΩ';
 const STATUTS = { sure: 'sûre', pointee: 'douteuse (pointée)', trace: 'trace illisible' };
 const SENS = { pour: 'pour', contre: 'contre', observation: 'observation' };
 const POINT = '̣';
 
-let E = { auteur: '', images: [], signes: [], preuves: [] };
+let E = { auteur: '', images: [], signes: [], preuves: [], rangees: [], projet: [] };
 const ui = { vue: 'transcription', image: null, signe: null, preuve: null, zoom: 1, historique: null };
 
 // ---------- utilitaires ----------
@@ -207,6 +209,7 @@ function rendre() {
   app.replaceChildren();
   if (ui.vue === 'transcription') app.append(h('div', { class: 'disposition deux' }, vueTranscription(), panneau()));
   else if (ui.vue === 'images') app.append(h('div', { class: 'disposition trois' }, listeImages(), vueImage(), panneau()));
+  else if (ui.vue === 'edition') app.append(vueEdition(contexte()));
   else app.append(vueGit());
   if (defilement && $('.panneau')) $('.panneau').scrollTop = defilement;
 }
@@ -231,7 +234,7 @@ function vueTranscription() {
         'Les rangées sont alignées sur la fin de ligne, connue : les positions se comptent depuis la droite (fin −1 = dernière lettre). Deux signes consécutifs sans lacune entre eux sont réputés contigus ; mettez une lacune avant la fin de ligne s\'il en manque. ',
         lm ? `Largeur moyenne mesurée d'une lettre : ${lm.moyenne.toFixed(2)} mm (${lm.n} signes).` : 'Aucune largeur de lettre mesurée pour l\'instant.')),
     rangees().map((r) => h('div', { class: 'rangee' },
-      h('div', { class: 'rangee-titre' }, `Rangée ${r}`),
+      h('div', { class: 'rangee-titre' }, `Rangée ${r}`, restitutionRangee(r)),
       h('div', { class: 'tuiles' },
         h('div', { class: 'ajouts', title: 'Ajouter à gauche des signes déjà placés' },
           h('button', { onclick: () => creerEtSelectionner(nouveauSigne(r, ordreDebut(r))) }, '+ signe ←'),
@@ -626,6 +629,39 @@ function editerPreuve(p, nouvelle = false) {
   });
 }
 
+// ---------- restitution par rangée ----------
+const STATUTS_RESTITUTION = { proposee: 'proposée', retenue: 'retenue', ecartee: 'écartée' };
+const rangeeObj = (r) => E.rangees.find((o) => o.rangee === r);
+
+function restitutionRangee(r) {
+  const o = rangeeObj(r) || { id: `r-${r}`, rangee: r, restitution: '', justification: '', statut: 'proposee' };
+  const maj = (k) => async (e) => { o[k] = e.target.value; await sauver('rangees', o); };
+  const saisie = traduireGrec(h('input', { class: 'grec', value: o.restitution || '', placeholder: 'ex. ΤΗΝ̣ [ΦΥϹΙ]Ν', onchange: maj('restitution') }));
+  const point = h('button', { type: 'button', title: 'Ajoute un point souscrit à la lettre avant le curseur', onclick: () => {
+    const i = saisie.selectionStart;
+    saisie.value = saisie.value.slice(0, i) + POINT + saisie.value.slice(i);
+    saisie.setSelectionRange(i + 1, i + 1); saisie.focus();
+  } }, 'point souscrit');
+  return h('details', { class: 'restitution', open: !!o.restitution },
+    h('summary', {}, o.restitution
+      ? [' · restitution ', h('span', { class: 'grec' }, o.restitution), ` (${STATUTS_RESTITUTION[o.statut] || o.statut})`]
+      : ' · + restitution'),
+    h('div', { class: 'restitution-corps' },
+      champ('Restitution (crochets [ ] pour les lettres suppléées)', h('div', { class: 'ligne' }, saisie, point)),
+      h('div', { class: 'grille2' },
+        champ('Statut', h('select', { onchange: maj('statut') },
+          Object.entries(STATUTS_RESTITUTION).map(([k, v]) => h('option', { value: k, selected: o.statut === k }, v)))),
+        h('span')),
+      champ('Justification (sens, parallèles, nombre de lettres)', h('textarea', { rows: 3, value: o.justification || '', onchange: maj('justification') }))));
+}
+
+function contexte() {
+  return {
+    E, h, leyde, lacuneTexte, signesDe, rangees, retenue, preuvesDe, image, signe, positionTexte, positionFin,
+    vignette, chargerImage, STATUTS, SENS, STATUTS_RESTITUTION, POINT, dateCourte, rangeeObj, sauver, champ, toast,
+  };
+}
+
 // ---------- vue git ----------
 let etatGit = null;
 async function rafraichirGit() {
@@ -663,7 +699,7 @@ function vueGit() {
 // ---------- navigation ----------
 function route() {
   const [, vue, id] = location.hash.split('/');
-  ui.vue = ['transcription', 'images', 'git'].includes(vue) ? vue : 'transcription';
+  ui.vue = ['transcription', 'images', 'edition', 'git'].includes(vue) ? vue : 'transcription';
   if (ui.vue === 'images') {
     ui.image = id || ui.image || E.images[0]?.id || null;
     if (!image(ui.image)) ui.image = E.images[0]?.id || null;
@@ -685,7 +721,7 @@ window.addEventListener('hashchange', route);
   }
   const erreurs = Object.values(E).flat().filter((o) => o && o._erreur);
   if (erreurs.length) toast(`${erreurs.length} fichier(s) illisible(s) : ${erreurs.map((o) => o.id).join(', ')}`, true);
-  for (const c of ['images', 'signes', 'preuves']) E[c] = E[c].filter((o) => !o._erreur);
+  for (const c of ['images', 'signes', 'preuves', 'rangees', 'projet']) E[c] = (E[c] || []).filter((o) => !o._erreur);
   route();
   rafraichirGit();
 })();
