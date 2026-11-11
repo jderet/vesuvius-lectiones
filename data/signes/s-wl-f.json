@@ -4,8 +4,18 @@
   "rangee": 3,
   "ordre": -20.36,
   "etiquette": "",
-  "statut": "pointee",
-  "alternatives": [],
+  "statut": "trace",
+  "alternatives": [
+    {
+      "lettre": "Τ",
+      "argument": "Lu sur « Site B, surface WL — zone entière, image d'examen ».",
+      "auteur": "jderet",
+      "date": "2026-11-11T09:39:03.763Z",
+      "ecartee": false,
+      "raison": "",
+      "avis": "probable"
+    }
+  ],
   "mesures": {
     "hauteur_mm": 2.8,
     "largeur_mm": 2.8
@@ -17,5 +27,5 @@
   "largeur_cadre_mm": 2.3,
   "fin_provisoire": true,
   "modifie_par": "jderet",
-  "modifie_le": "2026-11-11T09:22:06.873Z"
+  "modifie_le": "2026-11-11T09:39:03.764Z"
 }
