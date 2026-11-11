@@ -1,0 +1,16 @@
+{
+  "id": "s-1ea1a1da",
+  "type": "lacune",
+  "rangee": 3,
+  "ordre": -14.01,
+  "cree_par": "jderet",
+  "cree_le": "2026-11-11T11:11:12.811Z",
+  "lacune": {
+    "min": 0,
+    "max": 1,
+    "largeur_mm": null,
+    "note": ""
+  },
+  "modifie_par": "jderet",
+  "modifie_le": "2026-11-11T11:16:07.184Z"
+}

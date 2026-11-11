@@ -1,0 +1,17 @@
+{
+  "id": "s-auto-r4-109",
+  "type": "lacune",
+  "auto": true,
+  "rangee": 4,
+  "ordre": -10.9,
+  "lacune": {
+    "min": 1,
+    "max": 1,
+    "largeur_mm": 2.4,
+    "note": "Estimée automatiquement entre deux signes cadrés : 2,4 mm ÷ pas moyen 3,22 mm ≈ 0,7 lettres (échelle provisoire). Modifier cette lacune la fige."
+  },
+  "cree_par": "jderet",
+  "cree_le": "2026-11-11T11:17:05.521Z",
+  "modifie_par": "jderet",
+  "modifie_le": "2026-11-11T11:17:05.526Z"
+}

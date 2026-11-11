@@ -1,0 +1,16 @@
+{
+  "id": "s-708069df",
+  "type": "lacune",
+  "rangee": 3,
+  "ordre": -21.815,
+  "cree_par": "jderet",
+  "cree_le": "2026-11-11T11:16:11.824Z",
+  "lacune": {
+    "min": 1,
+    "max": 2,
+    "largeur_mm": null,
+    "note": ""
+  },
+  "modifie_par": "jderet",
+  "modifie_le": "2026-11-11T11:16:17.200Z"
+}

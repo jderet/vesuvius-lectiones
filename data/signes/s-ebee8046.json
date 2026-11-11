@@ -2,15 +2,15 @@
   "id": "s-ebee8046",
   "type": "signe",
   "rangee": 3,
-  "ordre": -16.35,
+  "ordre": -14.01,
   "cree_par": "jderet",
   "cree_le": "2026-11-11T09:00:18.077Z",
   "etiquette": "",
-  "statut": "trace",
+  "statut": "pointee",
   "alternatives": [
     {
       "lettre": "Α",
-      "argument": "Lu sur « Site B, surface WL — zone entière, image d'examen ». Lu sur « image-1794389249347 ».",
+      "argument": "Lu sur « Site B, surface WL — zone entière, image d'examen ». Lu sur « image-1794389249347 ». Lu sur « image-1794393024003 ».",
       "auteur": "jderet",
       "date": "2026-11-11T09:00:18.078Z",
       "ecartee": false,
@@ -24,8 +24,8 @@
   },
   "notes": "",
   "modifie_par": "jderet",
-  "modifie_le": "2026-11-11T10:45:20.513Z",
-  "fin_mm": 16.35,
-  "largeur_cadre_mm": 3.29,
+  "modifie_le": "2026-11-11T11:16:50.070Z",
+  "fin_mm": 14.01,
+  "largeur_cadre_mm": 2.6,
   "fin_provisoire": true
 }

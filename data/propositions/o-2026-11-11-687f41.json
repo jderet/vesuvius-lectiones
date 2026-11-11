@@ -1,0 +1,175 @@
+{
+  "id": "o-2026-11-11-687f41",
+  "date": "2026-11-11T10:47:44+00:00",
+  "auteur": "jderet",
+  "mode": "paquet",
+  "en_attente": true,
+  "modele": "claude-opus-5-5",
+  "effort": "high",
+  "rangees": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "consigne": "",
+  "prompt": "Papyrus : PHerc. 0358.\nRangées transmises : R?1, R?2, R?3, R?4 (numérotation de l'équipe ; des numéros qui se suivent désignent des lignes consécutives).\nLargeur moyenne d'une lettre : 2,8 mm.\n\nChaque ligne est décrite de gauche à droite ; « fin −1 » est la dernière lettre avant la fin de ligne, qui est connue. Les identifiants entre crochets servent à désigner les signes dans ta réponse.\n\nR?1 — texte actuel (Leyde) : ..\n- [s-69a9aa57] fin −2, ≈ 5,33 mm de la fin (échelle provisoire) : trace illisible ; probables : Σ ; arguments : Σ : Lu sur « Site B, surface WL — zone entière, image d'examen ».\n- [s-1f0877b0] fin −1, ≈ 1,88 mm de la fin (échelle provisoire) : trace illisible ; probables : Ω ; arguments : Ω : Lu sur « Site B, surface WL — zone entière, image d'examen ».\n\nR?2 — texte actuel (Leyde) : ..Γ̣Ο̣ΝΟ̣Υ\n- [s-4661a451] fin −7, ≈ 21,7 mm de la fin (échelle provisoire) : trace illisible ; probables : Ε ; arguments : Ε : Lu sur « Site B, surface WL — zone entière, image d'examen ».\n- [s-5e540433] fin −6, ≈ 18,78 mm de la fin (échelle provisoire) : trace illisible ; probables : Ρ ; arguments : Ρ : Lu sur « Site B, surface WL — zone entière, image d'examen ».\n- [s-c584fe65] fin −5, ≈ 15,83 mm de la fin (échelle provisoire) : lettre douteuse Γ ; arguments : Γ : Lu sur « Site B, surface WL — zone entière, image d'examen ».\n- [s-12158f39] fin −4, ≈ 13,35 mm de la fin (échelle provisoire) : lettre douteuse Ο ; arguments : Ο : Lu sur « Site B, surface WL — zone entière, image d'examen ».\n- [s-wl-a] fin −3, ≈ 10,09 mm de la fin (échelle provisoire) : lettre sûre Ν ; arguments : Ν : Lu sur « Site B, surface WL — zone entière, image d'examen ». ; note : Mesures reprises de la légende de l'image d'examen WL (zone entière). Rangée = hypothèse R?2.\n- [s-wl-o] fin −2, ≈ 5,41 mm de la fin (échelle provisoire) : lettre douteuse Ο ; arguments : Ο : Lu sur « Site B, surface WL — zone entière, image d'examen ». ; note : Signe séparé du signe b : le cadre lu Ο, entre a et b, lui avait été rattaché par erreur.\n- [s-wl-b] fin −1, ≈ 1,93 mm de la fin (échelle provisoire) : lettre sûre Υ ; note : Mesures reprises de la légende de l'image d'examen WL (zone entière). Rangée = hypothèse R?2.\n\nR?3 — texte actuel (Leyde) : .....Ν̣Α\n- [s-697f8d45] fin −7, ≈ 23,01 mm de la fin (échelle provisoire) : trace illisible ; possibles : Τ ; arguments : Τ : Lu sur « Site B, surface WL — zone entière, image d'examen ».\n- [s-wl-f] fin −6, ≈ 20,62 mm de la fin (échelle provisoire) : trace illisible ; probables : Τ ; arguments : Τ : Lu sur « Site B, surface WL — zone entière, image d'examen ». ; note : Mesures reprises de la légende de l'image d'examen WL (zone entière). Rangée = hypothèse R?3.\n- [s-ebee8046] fin −5, ≈ 16,35 mm de la fin (échelle provisoire) : trace illisible ; probables : Α ; arguments : Α : Lu sur « Site B, surface WL — zone entière, image d'examen ». Lu sur « image-1794389249347 ».\n- [s-676c3b12] fin −4, ≈ 12,07 mm de la fin (échelle provisoire) : trace illisible ; probables : Β ; arguments : Β : Lu sur « Site B, surface WL — zone entière, image d'examen ». Lu sur « image-1794393024003 ».\n- [s-b7e4f906] fin −3, ≈ 8,61 mm de la fin (échelle provisoire) : trace illisible ; possibles : Κ, Α ; arguments : Κ : Lu sur « Site B, surface WL — zone entière, image d'examen ». ; Α : Lu sur « Site B, surface WL — zone entière, image d'examen ».\n- [s-94be942b] fin −2, ≈ 5,04 mm de la fin (échelle provisoire) : lettre douteuse Ν ; arguments : Ν : Lu sur « Site B, surface WL — zone entière, image d'examen ».\n- [s-wl-d] fin −1, ≈ 1,88 mm de la fin (échelle provisoire) : lettre sûre Α ; note : Mesures reprises de la légende de l'image d'examen WL (zone entière). Rangée = hypothèse R?3.\n\nR?4 — texte actuel (Leyde) : Γ.Ν̣...Ν\n- [s-wl-g] fin −7, ≈ 22,15 mm de la fin (échelle provisoire) : lettre sûre Γ ; note : Mesures reprises de la légende de l'image d'examen WL (zone entière). Rangée = hypothèse R?4.\n- [s-526a1b75] fin −6, ≈ 19,44 mm de la fin (échelle provisoire) : trace illisible\n- [s-329ce0c6] fin −5, ≈ 16,37 mm de la fin (échelle provisoire) : lettre douteuse Ν ; arguments : Ν : Lu sur « Site B, surface WL — zone entière, image d'examen ».\n- [s-648d5d68] fin −4, ≈ 13,15 mm de la fin (échelle provisoire) : trace illisible\n- [s-e4f93e99] fin −3, ≈ 10,04 mm de la fin (échelle provisoire) : trace illisible ; probables : Γ, Τ, Π, Ρ, Β ; arguments : Γ : Lu sur « image-1794393024003 ». ; Τ : Lu sur « image-1794393024003 ». ; Π : Lu sur « image-1794393024003 ». ; Ρ : Lu sur « image-1794393024003 ». ; Β : Lu sur « image-1794393024003 ».\n- [s-f3c3329d] fin −2, ≈ 6,17 mm de la fin (échelle provisoire) : trace illisible ; probables : Ι ; arguments : Ι : Lu sur « image-1794393024003 ».\n- [s-602a8813] fin −1, ≈ 2,56 mm de la fin (échelle provisoire) : lettre sûre Ν ; arguments : Ν : Lu sur « Site B, surface WL — zone entière, image d'examen ».\n\nImages jointes (dossier images/ ; regarde-les avec l'outil Read) :\n- rangee-1.png : bande de la rangée R?1 sur « Site B, surface WL — zone entière, image d'examen » (fin de ligne à droite)\n- rangee-2.png : bande de la rangée R?2 sur « Site B, surface WL — zone entière, image d'examen » (fin de ligne à droite)\n- rangee-3.png : bande de la rangée R?3 sur « Site B, surface WL — zone entière, image d'examen » (fin de ligne à droite)\n- rangee-4.png : bande de la rangée R?4 sur « Site B, surface WL — zone entière, image d'examen » (fin de ligne à droite)\n- signe-s-69a9aa57.png : signe [s-69a9aa57] (R?1, fin −2) au centre, sur « Site B, surface WL — zone entière, image d'examen », qualité 1/5\n- signe-s-1f0877b0.png : signe [s-1f0877b0] (R?1, fin −1) au centre, sur « Site B, surface WL — zone entière, image d'examen », qualité 1/5\n- signe-s-4661a451.png : signe [s-4661a451] (R?2, fin −7) au centre, sur « Site B, surface WL — zone entière, image d'examen », qualité 3/5\n- signe-s-5e540433.png : signe [s-5e540433] (R?2, fin −6) au centre, sur « Site B, surface WL — zone entière, image d'examen », qualité 3/5\n- signe-s-c584fe65.png : signe [s-c584fe65] (R?2, fin −5) au centre, sur « Site B, surface WL — zone entière, image d'examen », qualité 3/5\n- signe-s-12158f39.png : signe [s-12158f39] (R?2, fin −4) au centre, sur « Site B, surface WL — zone entière, image d'examen », qualité 3/5\n- signe-s-wl-o.png : signe [s-wl-o] (R?2, fin −2) au centre, sur « Site B, surface WL — zone entière, image d'examen », qualité 3/5\n- signe-s-697f8d45.png : signe [s-697f8d45] (R?3, fin −7) au centre, sur « Site B, surface WL — zone entière, image d'examen », qualité 3/5\n- signe-s-wl-f.png : signe [s-wl-f] (R?3, fin −6) au centre, sur « Site B, surface WL — zone entière, image d'examen », qualité 3/5\n- signe-s-ebee8046.png : signe [s-ebee8046] (R?3, fin −5) au centre, sur « image-1794389249347 », qualité 3/5\n- signe-s-676c3b12.png : signe [s-676c3b12] (R?3, fin −4) au centre, sur « image-1794393024003 », qualité 4/5\n- signe-s-b7e4f906.png : signe [s-b7e4f906] (R?3, fin −3) au centre, sur « Site B, surface WL — zone entière, image d'examen », qualité 3/5\n- signe-s-94be942b.png : signe [s-94be942b] (R?3, fin −2) au centre, sur « Site B, surface WL — zone entière, image d'examen », qualité 3/5\n- signe-s-526a1b75.png : signe [s-526a1b75] (R?4, fin −6) au centre, sur « Site B, surface WL — zone entière, image d'examen », qualité 3/5\n- signe-s-329ce0c6.png : signe [s-329ce0c6] (R?4, fin −5) au centre, sur « Site B, surface WL — zone entière, image d'examen », qualité 2/5\n- signe-s-648d5d68.png : signe [s-648d5d68] (R?4, fin −4) au centre, sur « Site B, surface WL — zone entière, image d'examen », qualité 3/5\n- signe-s-e4f93e99.png : signe [s-e4f93e99] (R?4, fin −3) au centre, sur « image-1794393024003 », qualité 3/5\n- signe-s-f3c3329d.png : signe [s-f3c3329d] (R?4, fin −2) au centre, sur « image-1794393024003 », qualité 3/5\n\nÉcris l'objet JSON demandé (voir schema.json) dans reponse.json.",
+  "systeme": "Tu es un papyrologue et helléniste spécialiste des papyrus d'Herculanum (bibliothèque de la Villa des Papyrus, en grande partie des œuvres de Philodème de Gadara et d'autres textes épicuriens).\nOn te donne la lecture, signe par signe, de quelques lignes consécutives d'un rouleau carbonisé lu sur des images d'examen (tomographie, modèle de détection d'encre). L'écriture est une majuscule grecque continue, sans accents, sans esprits, sans séparation des mots. La fin de chaque ligne est connue ; les mots peuvent être coupés en fin de ligne, selon les règles de coupe syllabique.\nTa tâche : proposer des mots ou des restitutions compatibles avec les lettres vues.\n\nRègles :\n- Respecte les lettres sûres. Pour une lettre douteuse, préfère les candidats probables, puis les possibles. Une lettre exclue ne doit être réintroduite que si tu l'argumentes explicitement dans « contestations ».\n- Les nombres de lettres des lacunes sont des estimations (fourchettes) : reste dans la fourchette ou dis pourquoi tu en sors.\n- Si des images sont jointes, regarde-les avec l'outil Read avant de répondre ; elles peuvent te faire contester une lecture.\n- Classe tes propositions de la plus vraisemblable à la moins vraisemblable, et donne-en plusieurs quand le texte le permet, y compris partielles (un seul mot sûr vaut mieux qu'une phrase inventée).\n- Pour chaque mot rare ou décisif, cite des attestations précises (auteur, œuvre, passage ; Philodème en priorité, sinon d'autres auteurs, ou les dictionnaires LSJ, Montanari). N'invente jamais une référence : si tu n'es pas sûr d'un passage, écris « à vérifier ».\n- Écris en français. Le texte grec est en majuscules sans accents dans « texte » (conventions de Leyde : [ ] pour les lettres suppléées, point souscrit pour une lettre douteuse, lignes séparées par « | »), avec accents et espaces dans « decoupage ».",
+  "sources_images": [
+    {
+      "nom": "rangee-1.png",
+      "image": "i-wl-zone-entiere",
+      "ligne": "l-16448d95"
+    },
+    {
+      "nom": "rangee-2.png",
+      "image": "i-wl-zone-entiere",
+      "ligne": "l-424a3d2f"
+    },
+    {
+      "nom": "rangee-3.png",
+      "image": "i-wl-zone-entiere",
+      "ligne": "l-313d518c"
+    },
+    {
+      "nom": "rangee-4.png",
+      "image": "i-wl-zone-entiere",
+      "ligne": "l-68c79edd"
+    },
+    {
+      "nom": "signe-s-69a9aa57.png",
+      "image": "i-wl-zone-entiere",
+      "preuve": "p-34156c25",
+      "signe": "s-69a9aa57"
+    },
+    {
+      "nom": "signe-s-1f0877b0.png",
+      "image": "i-wl-zone-entiere",
+      "preuve": "p-3ebe1166",
+      "signe": "s-1f0877b0"
+    },
+    {
+      "nom": "signe-s-4661a451.png",
+      "image": "i-wl-zone-entiere",
+      "preuve": "p-5f3f1d34",
+      "signe": "s-4661a451"
+    },
+    {
+      "nom": "signe-s-5e540433.png",
+      "image": "i-wl-zone-entiere",
+      "preuve": "p-b05b094a",
+      "signe": "s-5e540433"
+    },
+    {
+      "nom": "signe-s-c584fe65.png",
+      "image": "i-wl-zone-entiere",
+      "preuve": "p-351aafb7",
+      "signe": "s-c584fe65"
+    },
+    {
+      "nom": "signe-s-12158f39.png",
+      "image": "i-wl-zone-entiere",
+      "preuve": "p-77a0340d",
+      "signe": "s-12158f39"
+    },
+    {
+      "nom": "signe-s-wl-o.png",
+      "image": "i-wl-zone-entiere",
+      "preuve": "p-88906f9c",
+      "signe": "s-wl-o"
+    },
+    {
+      "nom": "signe-s-697f8d45.png",
+      "image": "i-wl-zone-entiere",
+      "preuve": "p-63303d1d",
+      "signe": "s-697f8d45"
+    },
+    {
+      "nom": "signe-s-wl-f.png",
+      "image": "i-wl-zone-entiere",
+      "preuve": "p-wl-f",
+      "signe": "s-wl-f"
+    },
+    {
+      "nom": "signe-s-ebee8046.png",
+      "image": "i-c252f952",
+      "preuve": "p-f9b7a473",
+      "signe": "s-ebee8046"
+    },
+    {
+      "nom": "signe-s-676c3b12.png",
+      "image": "i-66c58fe2",
+      "preuve": "p-4595b8bc",
+      "signe": "s-676c3b12"
+    },
+    {
+      "nom": "signe-s-b7e4f906.png",
+      "image": "i-wl-zone-entiere",
+      "preuve": "p-a1bcf1cf",
+      "signe": "s-b7e4f906"
+    },
+    {
+      "nom": "signe-s-94be942b.png",
+      "image": "i-wl-zone-entiere",
+      "preuve": "p-62fdc810",
+      "signe": "s-94be942b"
+    },
+    {
+      "nom": "signe-s-526a1b75.png",
+      "image": "i-wl-zone-entiere",
+      "preuve": "p-7c577f68",
+      "signe": "s-526a1b75"
+    },
+    {
+      "nom": "signe-s-329ce0c6.png",
+      "image": "i-wl-zone-entiere",
+      "preuve": "p-a76fb93b",
+      "signe": "s-329ce0c6"
+    },
+    {
+      "nom": "signe-s-648d5d68.png",
+      "image": "i-wl-zone-entiere",
+      "preuve": "p-3775958f",
+      "signe": "s-648d5d68"
+    },
+    {
+      "nom": "signe-s-e4f93e99.png",
+      "image": "i-66c58fe2",
+      "preuve": "p-742cc26a",
+      "signe": "s-e4f93e99"
+    },
+    {
+      "nom": "signe-s-f3c3329d.png",
+      "image": "i-66c58fe2",
+      "preuve": "p-7518cb65",
+      "signe": "s-f3c3329d"
+    }
+  ],
+  "images_envoyees": [
+    "rangee-1.png",
+    "rangee-2.png",
+    "rangee-3.png",
+    "rangee-4.png",
+    "signe-s-69a9aa57.png",
+    "signe-s-1f0877b0.png",
+    "signe-s-4661a451.png",
+    "signe-s-5e540433.png",
+    "signe-s-c584fe65.png",
+    "signe-s-12158f39.png",
+    "signe-s-wl-o.png",
+    "signe-s-697f8d45.png",
+    "signe-s-wl-f.png",
+    "signe-s-ebee8046.png",
+    "signe-s-676c3b12.png",
+    "signe-s-b7e4f906.png",
+    "signe-s-94be942b.png",
+    "signe-s-526a1b75.png",
+    "signe-s-329ce0c6.png",
+    "signe-s-648d5d68.png",
+    "signe-s-e4f93e99.png",
+    "signe-s-f3c3329d.png"
+  ],
+  "reponse": null,
+  "brut": "",
+  "statuts": {}
+}

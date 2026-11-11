@@ -1,0 +1,31 @@
+{
+  "id": "s-df48743f",
+  "type": "signe",
+  "rangee": 3,
+  "ordre": -22.19,
+  "cree_par": "jderet",
+  "cree_le": "2026-11-11T11:16:01.050Z",
+  "etiquette": "",
+  "statut": "pointee",
+  "alternatives": [
+    {
+      "lettre": "Α",
+      "argument": "Lu sur « Site B, surface WL — zone entière, image d'examen ». Lu sur « image-1794393024003 ».",
+      "auteur": "jderet",
+      "date": "2026-11-11T11:16:01.050Z",
+      "ecartee": false,
+      "raison": "",
+      "avis": "probable"
+    }
+  ],
+  "mesures": {
+    "hauteur_mm": null,
+    "largeur_mm": null
+  },
+  "notes": "",
+  "modifie_par": "jderet",
+  "modifie_le": "2026-11-11T11:16:50.080Z",
+  "fin_mm": 22.19,
+  "largeur_cadre_mm": 2.72,
+  "fin_provisoire": true
+}

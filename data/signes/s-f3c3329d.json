@@ -2,7 +2,7 @@
   "id": "s-f3c3329d",
   "type": "signe",
   "rangee": 4,
-  "ordre": -6.17,
+  "ordre": -5.2,
   "cree_par": "jderet",
   "cree_le": "2026-11-11T10:35:52.282Z",
   "etiquette": "",
@@ -24,8 +24,8 @@
   },
   "notes": "",
   "modifie_par": "jderet",
-  "modifie_le": "2026-11-11T10:45:54.370Z",
-  "fin_mm": 6.17,
-  "largeur_cadre_mm": 2.27,
+  "modifie_le": "2026-11-11T11:14:25.694Z",
+  "fin_mm": 5.2,
+  "largeur_cadre_mm": 1.96,
   "fin_provisoire": true
 }
