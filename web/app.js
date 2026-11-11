@@ -1,7 +1,7 @@
 // vesuvius-lectiones — interface locale (sans dépendance).
 
 import { vueEdition } from './edition.js';
-import { dims, fr, geometrieCadre, geometriePreuve, ligneProche, pxParMm, recalculer, signeCorrespondant } from './geometrie.js';
+import { dims, echelleImage, estFermee, fr, geometrieCadre, geometriePreuve, ligneProche, pointFin, positionSurLigne, pxParMm, recalculer, signeCorrespondant } from './geometrie.js';
 
 const TRANSLIT = { a: 'Α', b: 'Β', g: 'Γ', d: 'Δ', e: 'Ε', z: 'Ζ', h: 'Η', q: 'Θ', i: 'Ι', k: 'Κ', l: 'Λ', m: 'Μ', n: 'Ν', c: 'Ξ', o: 'Ο', p: 'Π', r: 'Ρ', s: 'Σ', j: 'Ϲ', t: 'Τ', u: 'Υ', f: 'Φ', x: 'Χ', y: 'Ψ', w: 'Ω' };
 const PALETTE = 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣϹΤΥΦΧΨΩ';
@@ -271,7 +271,7 @@ function tuile(s) {
     h('span', { class: 'glyphe grec' }, leyde(s)),
     h('span', { class: 'sous grec' }, alts.length > 1 ? alts.join(' / ') : ' '),
     h('span', { class: 'position' }, positionTexte(s)),
-    s.fin_mm != null ? h('span', { class: 'position' }, `${fr(s.fin_mm)} mm`) : null,
+    s.fin_mm != null ? h('span', { class: 'position', title: s.fin_provisoire ? 'Échelle provisoire' : null }, `${s.fin_provisoire ? '≈ ' : ''}${fr(s.fin_mm)} mm`) : null,
     h('span', { class: 'compte' },
       pour ? h('span', { class: 'pour' }, `+${pour}`) : null,
       contre ? h('span', { class: 'contre' }, `−${contre}`) : null,
@@ -522,20 +522,45 @@ function svg(tag, attrs = {}, ...enfants) {
 }
 const pointsSvg = (pts) => pts.map((p) => `${p.x},${p.y}`).join(' ');
 
+// Rattache à une ligne les cadres qui n'en ont pas, ou qui sont hors de leur contour
+// alors qu'un autre contour les contient (cadres explicitement « hors ligne » exclus).
+function rattacherCadres() {
+  const changes = [];
+  for (const p of E.preuves) {
+    if (p.ligne === false) continue;
+    const im = image(p.image);
+    const d = dims(im);
+    if (!d) continue;
+    const meilleure = ligneProche(E, im, p.cadre);
+    if (!meilleure || meilleure.id === p.ligne) continue;
+    const actuelle = E.lignes.find((l) => l.id === p.ligne);
+    const c = { x: p.cadre.x + p.cadre.l / 2, y: p.cadre.y + p.cadre.h / 2 };
+    const hors = (l) => positionSurLigne(l, c, d).dist > 0;
+    if (!actuelle || (estFermee(actuelle.points, d) && hors(actuelle) && !hors(meilleure))) {
+      p.ligne = meilleure.id;
+      changes.push(p);
+    }
+  }
+  return changes;
+}
+
 async function recalculerTout(forcer = false) {
+  const rattaches = rattacherCadres();
   const { maj, suppr } = recalculer(E, E.auteur, maintenant());
   try {
+    for (const p of rattaches) await sauver('preuves', p, false);
     for (const s of maj) await sauver('signes', s, false);
     for (const id of suppr) await supprimer('signes', id);
   } catch { /* erreur déjà signalée */ }
-  if (forcer || maj.length || suppr.length) rendre();
+  if (forcer || rattaches.length || maj.length || suppr.length) rendre();
   rafraichirGit();
 }
 
 function aideOutil(im, lignes, k) {
   if (ui.outil === 'ligne') {
     return [
-      'Cliquez le long du pied des lettres, de gauche à droite ; le dernier point est la fin de ligne. ',
+      'Cliquez autour de la rangée (un clic sur le premier point ferme le contour ; son bord droit est la fin de ligne), ',
+      'ou le long du pied des lettres de gauche à droite (le dernier point est la fin de ligne). ',
       'Entrée ou double-clic : terminer · Retour arrière : effacer le dernier point · Échap : annuler.',
       ui.trace.length ? [' ', h('button', { onclick: terminerTrace }, `Terminer (${ui.trace.length} points)`), ' ', h('button', { onclick: () => { ui.trace = []; rendre(); } }, 'Annuler')] : null,
     ];
@@ -544,7 +569,7 @@ function aideOutil(im, lignes, k) {
   return [
     'Glissez autour d\'une lettre ; cliquez sur un cadre pour ouvrir son signe.',
     !lignes.length ? h('span', { class: 'alerte' }, ' Tracez d\'abord les lignes.') : null,
-    !k ? h('span', { class: 'alerte' }, ' Sans échelle, les positions et les lacunes ne sont pas calculées.') : null,
+    !k ? h('span', { class: 'alerte' }, ' Échelle provisoire (déduite de la hauteur des cadres) : tracez la barre de 1 cm pour des mesures fiables.') : null,
   ];
 }
 
@@ -566,13 +591,13 @@ function vueImage() {
   }
   const trace = svg('polyline', { class: ui.outil === 'echelle' ? 'echelle-trait en-cours' : 'trace-en-cours', points: pointsSvg(ui.trace) });
   const calque = svg('svg', { class: 'calque', viewBox: '0 0 1 1', preserveAspectRatio: 'none' },
-    lignes.map((l) => svg('polyline', { class: `ligne-trait${ui.signe && signe(ui.signe)?.rangee === l.rangee ? ' active' : ''}`, points: pointsSvg(l.points) })),
+    lignes.map((l) => svg(estFermee(l.points, dims(im) || [1, 1]) ? 'polygon' : 'polyline', { class: `ligne-trait${estFermee(l.points, dims(im) || [1, 1]) ? ' ligne-zone' : ''}${ui.signe && signe(ui.signe)?.rangee === l.rangee ? ' active' : ''}`, points: pointsSvg(l.points) })),
     im.echelle ? svg('line', { class: 'echelle-trait', x1: im.echelle.x1, y1: im.echelle.y1, x2: im.echelle.x2, y2: im.echelle.y2 }) : null,
     trace);
   const zone = h('div', { class: `zone-image outil-${ui.outil}`, style: `width:${ui.zoom * 100}%` },
     img, calque,
     lignes.map((l) => {
-      const fin = l.points[l.points.length - 1];
+      const fin = pointFin(l, dims(im) || [1, 1]);
       return h('button', { class: 'etiquette-ligne', style: `left:${fin.x * 100}%;top:${fin.y * 100}%`, title: 'Fin de ligne — cliquer pour modifier', onclick: () => editerLigne(l) }, `R?${l.rangee} ‖`);
     }),
     im.echelle ? h('span', { class: 'etiquette-echelle', style: `left:${(im.echelle.x1 + im.echelle.x2) * 50}%;top:${(im.echelle.y1 + im.echelle.y2) * 50}%` }, `${fr(im.echelle.mm)} mm`) : null,
@@ -601,7 +626,7 @@ function vueImage() {
         class: ui.outil === o ? 'actif' : '',
         onclick: () => { ui.outil = o; ui.trace = []; rendre(); },
       }, lib))),
-      h('span', { class: 'meta' }, k ? `Échelle : ${fr(k, 1)} px/mm` : 'Pas d\'échelle')),
+      h('span', { class: 'meta' }, (() => { const e = echelleImage(E, im); return e ? `Échelle${e.provisoire ? ' provisoire' : ''} : ${fr(e.k, 1)} px/mm` : 'Pas d\'échelle'; })())),
     h('p', { class: 'aide aide-outil' }, aideOutil(im, lignes, k)),
     h('div', { class: 'cadre-defilant' }, zone));
 }
@@ -620,6 +645,12 @@ function activerDessin(zone, im, trace) {
       const b = zone.getBoundingClientRect();
       const der = ui.trace[ui.trace.length - 1];
       if (der && Math.hypot((p.x - der.x) * b.width, (p.y - der.y) * b.height) < 4) return; // double-clic
+      const prem = ui.trace[0];
+      if (ui.outil === 'ligne' && ui.trace.length >= 3 && Math.hypot((p.x - prem.x) * b.width, (p.y - prem.y) * b.height) < 10) {
+        ui.trace.push({ ...prem }); // contour fermé
+        terminerTrace();
+        return;
+      }
       ui.trace.push({ x: +p.x.toFixed(5), y: +p.y.toFixed(5) });
       trace.setAttribute('points', pointsSvg(ui.trace));
       if (ui.outil === 'echelle' && ui.trace.length === 2) terminerTrace();
@@ -669,7 +700,7 @@ async function terminerTrace() {
     return;
   }
   if (pts.length < 2) return toast('Une ligne demande au moins deux points.', true);
-  if (pts[0].x > pts[pts.length - 1].x) pts.reverse(); // la fin de ligne est à droite
+  if (!estFermee(pts, dims(im) || [1, 1]) && pts[0].x > pts[pts.length - 1].x) pts.reverse(); // la fin de ligne est à droite
   const lignes = E.lignes.filter((l) => l.image === im.id);
   const yMoy = (l) => l.reduce((a, p) => a + p.y, 0) / l.length;
   const y = yMoy(pts);
@@ -779,8 +810,8 @@ function editerPreuve(p, nouvelle = false) {
       const geo = lg ? geometrieCadre(E, p.image, lg.id, p.cadre) : null;
       const m = geo ? signeCorrespondant(E, geo, p.image, p.id) : null;
       if (!lg) info.textContent = 'Cadre hors ligne : sa position n\'est pas calculée.';
-      else if (!geo) info.textContent = 'Image sans échelle ou sans dimensions : position non calculée.';
-      else info.textContent = `≈ ${fr(geo.fin_mm)} mm de la fin de ligne · largeur ${fr(geo.largeur_mm)} mm · `
+      else if (!geo) info.textContent = 'Taille de l\'image inconnue : position non calculée.';
+      else info.textContent = `≈ ${fr(geo.fin_mm)} mm de la fin de ligne${geo.provisoire ? ' (échelle provisoire)' : ''} · largeur ${fr(geo.largeur_mm)} mm · `
         + (m ? `signe déjà placé à ${fr(m.ecart, 2)} mm d'écart` : 'aucun signe déjà placé à cette position');
       if (nouvelle) remplirSignes(m ? m.signe.id : lg ? `nouveau:${lg.rangee}` : ui.signe || '');
       else remplirSignes(p.signe);
@@ -806,7 +837,7 @@ function editerPreuve(p, nouvelle = false) {
         s.alternatives.push({ lettre: L, argument: `Lu sur « ${im?.titre || im?.fichier || 'image'} ».`, auteur: E.auteur, date: maintenant(), ecartee: false, raison: '' });
       }
       s.statut = L === '.' ? 'trace' : statut.value;
-      Object.assign(p, { signe: s.id, ligne: choixLigne.value || null, sens: sens.value, lettre: lue ? L : '', qualite: +qualite.value, commentaire: comm.value.trim() });
+      Object.assign(p, { signe: s.id, ligne: choixLigne.value || false, sens: sens.value, lettre: lue ? L : '', qualite: +qualite.value, commentaire: comm.value.trim() });
       if (nouvelle) { p.auteur = E.auteur; p.date = maintenant(); }
       ui.signe = s.id; ui.preuve = p.id;
       fermer(p);
@@ -937,4 +968,5 @@ window.addEventListener('hashchange', route);
   for (const c of ['images', 'signes', 'preuves', 'rangees', 'projet', 'lignes']) E[c] = (E[c] || []).filter((o) => !o._erreur);
   route();
   rafraichirGit();
+  recalculerTout();
 })();

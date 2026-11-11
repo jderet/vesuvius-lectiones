@@ -262,3 +262,4 @@ body.autonome .edition { margin: 24px auto; }
 .info-position { font-size: 12.5px; color: var(--doux); margin: 0 0 8px; min-height: 1em; }
 .tuile.lacune.auto { border-color: var(--accent); }
 .tuile.lacune.auto .glyphe::after { content: " auto"; font-size: 10px; color: var(--accent); }
+.calque .ligne-zone { fill: rgba(224, 138, 0, .07); }

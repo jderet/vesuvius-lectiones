@@ -2,10 +2,12 @@
 //
 // Coordonnées : fractions de l'image (0–1), converties en pixels avec la taille
 // naturelle de l'image (largeur_px, hauteur_px), puis en mm avec l'échelle tracée.
-// Une ligne est une ligne de base brisée tracée de gauche à droite ; son dernier
-// point est la fin de ligne. La position d'un signe est sa distance à la fin de
-// ligne, en mm, mesurée le long de la ligne : elle permet de reconnaître le même
-// signe d'une image à l'autre.
+// Une ligne est soit un contour fermé autour de la rangée (son bord droit est la
+// fin de ligne), soit une ligne de base ouverte tracée de gauche à droite (son
+// dernier point est la fin de ligne). La position d'un signe est sa distance à la
+// fin de ligne, en mm : elle range la transcription et permet de reconnaître le
+// même signe d'une image à l'autre. Sans barre d'échelle, une échelle provisoire
+// est déduite de la hauteur des cadres.
 
 export const fr = (v, d = 1) => (v == null ? '' : (Math.round(v * 10 ** d) / 10 ** d).toString().replace('.', ','));
 const moyenne = (l) => l.reduce((a, b) => a + b, 0) / l.length;
@@ -42,28 +44,91 @@ export function projeter(points, pt, [W, H]) {
 const pieds = (c) => ({ x: c.x + c.l / 2, y: c.y + c.h });
 const centre = (c) => ({ x: c.x + c.l / 2, y: c.y + c.h / 2 });
 
-// Ligne de l'image la plus proche d'un cadre (pied ou centre du cadre à moins d'une hauteur de cadre).
+// Contour fermé : au moins trois points et le dernier revient près du premier.
+export function estFermee(points, [W, H] = [1, 1]) {
+  if (!points || points.length < 3) return false;
+  const P = points.map((p) => [p.x * W, p.y * H]);
+  const xs = P.map((p) => p[0]), ys = P.map((p) => p[1]);
+  const diag = Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+  return Math.hypot(P[0][0] - P[P.length - 1][0], P[0][1] - P[P.length - 1][1]) < 0.15 * diag;
+}
+
+// Axe principal d'un nuage de points (orienté vers la droite).
+function axe(P) {
+  const c = [moyenne(P.map((p) => p[0])), moyenne(P.map((p) => p[1]))];
+  let sxx = 0, syy = 0, sxy = 0;
+  for (const [x, y] of P) { sxx += (x - c[0]) ** 2; syy += (y - c[1]) ** 2; sxy += (x - c[0]) * (y - c[1]); }
+  const a = 0.5 * Math.atan2(2 * sxy, sxx - syy);
+  let u = [Math.cos(a), Math.sin(a)];
+  if (u[0] < 0) u = [-u[0], -u[1]];
+  return { c, u };
+}
+
+function dansPolygone([x, y], P) {
+  let dedans = false;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+    const [xi, yi] = P[i], [xj, yj] = P[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) dedans = !dedans;
+  }
+  return dedans;
+}
+
+// Position d'un point par rapport à une ligne : distance à la fin de ligne et éloignement (px).
+export function positionSurLigne(lg, pt, d) {
+  const [W, H] = d;
+  if (estFermee(lg.points, d)) {
+    const P = lg.points.map((p) => [p.x * W, p.y * H]);
+    const q = [pt.x * W, pt.y * H];
+    const { c, u } = axe(P);
+    const t = (v) => (v[0] - c[0]) * u[0] + (v[1] - c[1]) * u[1];
+    const fin = Math.max(...P.map(t));
+    const dist = dansPolygone(q, P) ? 0 : projeter([...lg.points, lg.points[0]], pt, d).dist;
+    return { fin_px: fin - t(q), dist };
+  }
+  const pr = projeter(lg.points, pt, d);
+  return { fin_px: pr.L - pr.s, dist: pr.dist };
+}
+
+// Point de la ligne où se trouve la fin de ligne (pour l'étiquette).
+export function pointFin(lg, d = [1, 1]) {
+  if (!estFermee(lg.points, d)) return lg.points[lg.points.length - 1];
+  return lg.points.reduce((a, b) => (b.x > a.x ? b : a));
+}
+
+// Ligne de l'image qui contient le cadre, sinon la plus proche à moins d'une hauteur de cadre.
 export function ligneProche(E, im, cadre) {
   const d = dims(im);
   if (!d) return null;
   const tol = Math.max(cadre.h * d[1], 8);
   let best = null;
   for (const lg of E.lignes.filter((l) => l.image === im.id && l.points?.length >= 2)) {
-    const dist = Math.min(projeter(lg.points, pieds(cadre), d).dist, projeter(lg.points, centre(cadre), d).dist);
+    const dist = Math.min(positionSurLigne(lg, pieds(cadre), d).dist, positionSurLigne(lg, centre(cadre), d).dist);
     if (dist <= tol && (!best || dist < best.dist)) best = { ligne: lg, dist };
   }
   return best?.ligne || null;
 }
 
-// Position d'un cadre : distance à la fin de ligne et largeur, en mm ; null sans ligne, taille ou échelle.
+// Échelle d'une image : la barre tracée, sinon une estimation d'après la hauteur des cadres.
+export function echelleImage(E, im) {
+  const k = pxParMm(im);
+  if (k) return { k, provisoire: false };
+  const d = dims(im);
+  if (!d) return null;
+  const hs = E.preuves.filter((p) => p.image === im.id && p.ligne).map((p) => p.cadre.h * d[1]).sort((a, b) => a - b);
+  if (!hs.length) return null;
+  const refs = E.signes.map((s) => +s.mesures?.hauteur_mm).filter((v) => v > 0);
+  return { k: hs[Math.floor(hs.length / 2)] / (refs.length ? moyenne(refs) : 2.8), provisoire: true };
+}
+
+// Position d'un cadre : distance à la fin de ligne et largeur, en mm ; null sans ligne ni taille d'image.
 export function geometrieCadre(E, imageId, ligneId, cadre) {
   const lg = E.lignes.find((l) => l.id === ligneId);
   const im = E.images.find((i) => i.id === imageId);
   const d = dims(im);
-  const k = pxParMm(im);
-  if (!lg || !d || !k || lg.points?.length < 2) return null;
-  const pr = projeter(lg.points, pieds(cadre), d);
-  return { fin_mm: (pr.L - pr.s) / k, largeur_mm: (cadre.l * d[0]) / k, rangee: lg.rangee };
+  if (!lg || !d || lg.points?.length < 2) return null;
+  const ech = echelleImage(E, im) || { k: d[1] / 100, provisoire: true };
+  const pos = positionSurLigne(lg, estFermee(lg.points, d) ? centre(cadre) : pieds(cadre), d);
+  return { fin_mm: pos.fin_px / ech.k, largeur_mm: (cadre.l * d[0]) / ech.k, rangee: lg.rangee, provisoire: ech.provisoire };
 }
 
 export const geometriePreuve = (E, p) => (p.ligne ? geometrieCadre(E, p.image, p.ligne, p.cadre) : null);
@@ -102,18 +167,22 @@ export function recalculer(E, auteur, date) {
     if (s.type === 'lacune') continue;
     const gs = geos.get(s.id);
     if (gs?.length) {
+      const fiables = gs.filter((g) => !g.provisoire);
+      const prov = !fiables.length;
+      if (!prov) gs.splice(0, gs.length, ...fiables);
       const fin = r2(moyenne(gs.map((g) => g.fin_mm)));
       const larg = r2(moyenne(gs.map((g) => g.largeur_mm)));
       const comptes = {};
       gs.forEach((g) => (comptes[g.rangee] = (comptes[g.rangee] || 0) + 1));
       const rang = +Object.entries(comptes).sort((a, b) => b[1] - a[1])[0][0];
-      if (s.fin_mm !== fin || s.largeur_cadre_mm !== larg || s.rangee !== rang || s.ordre !== -fin) {
-        Object.assign(s, { fin_mm: fin, largeur_cadre_mm: larg, rangee: rang, ordre: -fin });
+      if (s.fin_mm !== fin || s.largeur_cadre_mm !== larg || s.rangee !== rang || s.ordre !== -fin || !!s.fin_provisoire !== prov) {
+        Object.assign(s, { fin_mm: fin, largeur_cadre_mm: larg, rangee: rang, ordre: -fin, fin_provisoire: prov });
         maj.push(s);
       }
     } else if (s.fin_mm != null) {
       delete s.fin_mm;
       delete s.largeur_cadre_mm;
+      delete s.fin_provisoire;
       maj.push(s);
     }
   }
@@ -143,7 +212,7 @@ export function recalculer(E, auteur, date) {
           id, type: 'lacune', auto: true, rangee: r, ordre: -r2(c),
           lacune: {
             min, max, largeur_mm: Math.round(ecart * 10) / 10,
-            note: `Estimée automatiquement ${b ? 'entre deux signes cadrés' : 'avant la fin de ligne'} : ${fr(ecart)} mm ÷ pas moyen ${fr(pas, 2)} mm ≈ ${fr(n)} lettres. Modifier cette lacune la fige.`,
+            note: `Estimée automatiquement ${b ? 'entre deux signes cadrés' : 'avant la fin de ligne'} : ${fr(ecart)} mm ÷ pas moyen ${fr(pas, 2)} mm ≈ ${fr(n)} lettres${a.fin_provisoire || b?.fin_provisoire ? ' (échelle provisoire)' : ''}. Modifier cette lacune la fige.`,
           },
           cree_par: auteur, cree_le: date,
         });
