@@ -1,0 +1,21 @@
+{
+  "id": "s-648d5d68",
+  "type": "signe",
+  "rangee": 4,
+  "ordre": -13.15,
+  "cree_par": "jderet",
+  "cree_le": "2026-11-11T10:45:20.435Z",
+  "etiquette": "",
+  "statut": "trace",
+  "alternatives": [],
+  "mesures": {
+    "hauteur_mm": null,
+    "largeur_mm": null
+  },
+  "notes": "",
+  "modifie_par": "jderet",
+  "modifie_le": "2026-11-11T10:45:20.539Z",
+  "fin_mm": 13.15,
+  "largeur_cadre_mm": 2.12,
+  "fin_provisoire": true
+}

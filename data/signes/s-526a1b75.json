@@ -2,7 +2,7 @@
   "id": "s-526a1b75",
   "type": "signe",
   "rangee": 4,
-  "ordre": -19.2,
+  "ordre": -19.44,
   "cree_par": "jderet",
   "cree_le": "2026-11-11T09:21:06.782Z",
   "etiquette": "",
@@ -14,8 +14,8 @@
   },
   "notes": "",
   "modifie_par": "jderet",
-  "modifie_le": "2026-11-11T09:22:06.886Z",
-  "fin_mm": 19.2,
-  "largeur_cadre_mm": 2.31,
+  "modifie_le": "2026-11-11T10:45:20.477Z",
+  "fin_mm": 19.44,
+  "largeur_cadre_mm": 2.34,
   "fin_provisoire": true
 }

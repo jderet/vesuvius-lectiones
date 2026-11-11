@@ -2,7 +2,7 @@
   "id": "s-ebee8046",
   "type": "signe",
   "rangee": 3,
-  "ordre": -16.14,
+  "ordre": -16.35,
   "cree_par": "jderet",
   "cree_le": "2026-11-11T09:00:18.077Z",
   "etiquette": "",
@@ -24,8 +24,8 @@
   },
   "notes": "",
   "modifie_par": "jderet",
-  "modifie_le": "2026-11-11T09:29:59.345Z",
-  "fin_mm": 16.14,
-  "largeur_cadre_mm": 3.25,
+  "modifie_le": "2026-11-11T10:45:20.513Z",
+  "fin_mm": 16.35,
+  "largeur_cadre_mm": 3.29,
   "fin_provisoire": true
 }

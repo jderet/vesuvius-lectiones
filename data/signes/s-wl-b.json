@@ -2,7 +2,7 @@
   "id": "s-wl-b",
   "type": "signe",
   "rangee": 2,
-  "ordre": -1.9,
+  "ordre": -1.93,
   "etiquette": "",
   "statut": "sure",
   "alternatives": [
@@ -23,8 +23,8 @@
   "cree_par": "import initial",
   "cree_le": "2026-11-11T10:00:00+01:00",
   "modifie_par": "jderet",
-  "modifie_le": "2026-11-11T09:22:06.865Z",
-  "fin_mm": 1.9,
-  "largeur_cadre_mm": 2.5,
+  "modifie_le": "2026-11-11T10:45:20.520Z",
+  "fin_mm": 1.93,
+  "largeur_cadre_mm": 2.53,
   "fin_provisoire": true
 }

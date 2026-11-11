@@ -2,7 +2,7 @@
   "id": "s-94be942b",
   "type": "signe",
   "rangee": 3,
-  "ordre": -4.98,
+  "ordre": -5.04,
   "cree_par": "jderet",
   "cree_le": "2026-11-11T08:59:12.927Z",
   "etiquette": "",
@@ -23,8 +23,8 @@
   },
   "notes": "",
   "modifie_par": "jderet",
-  "modifie_le": "2026-11-11T09:22:06.846Z",
-  "fin_mm": 4.98,
-  "largeur_cadre_mm": 2.67,
+  "modifie_le": "2026-11-11T10:45:20.502Z",
+  "fin_mm": 5.04,
+  "largeur_cadre_mm": 2.71,
   "fin_provisoire": true
 }
