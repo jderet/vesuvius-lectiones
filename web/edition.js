@@ -43,12 +43,20 @@ export function donnees(c) {
   };
 }
 
+// Candidats d'un signe. Une trace illisible n'a pas de lecture retenue, mais peut avoir
+// des candidats probables ou possibles et des exclusions. « possibles » regroupe tous les
+// candidats non retenus et non exclus, probables en tête.
+const estProbable = (a) => a.avis === 'probable' && !a.ecartee;
+const roleDe = (a) => (a.ecartee ? 'exclue' : estProbable(a) ? 'probable' : 'possible');
+const ROLES = { retenue: 'retenue', probable: 'probable', possible: 'possible', exclue: 'exclue' };
+
 function alternativesDe(c, s) {
   const alts = s.alternatives || [];
-  const ret = c.retenue(s);
+  const ret = s.statut === 'trace' ? null : c.retenue(s);
+  const autres = alts.filter((a) => !a.ecartee && a !== ret);
   return {
     ret,
-    possibles: alts.filter((a) => !a.ecartee && a !== ret),
+    possibles: [...autres.filter(estProbable), ...autres.filter((a) => !estProbable(a))],
     ecartees: alts.filter((a) => a.ecartee),
   };
 }
@@ -62,7 +70,8 @@ function entreeApparat(c, s) {
   return {
     lieu: lieu(c, s),
     lemme: s.statut === 'trace' ? 'trace' : c.leyde(s),
-    possibles: possibles.map((a) => a.lettre),
+    probables: possibles.filter(estProbable).map((a) => a.lettre),
+    possibles: possibles.filter((a) => !estProbable(a)).map((a) => a.lettre),
     ecartees: ecartees.map((a) => ({ lettre: a.lettre, raison: a.raison })),
     retenue: ret?.lettre,
   };
@@ -70,7 +79,11 @@ function entreeApparat(c, s) {
 
 function texteApparat(e) {
   let t = `${e.lemme}`;
-  if (e.possibles.length) t += ` : ou ${e.possibles.join(', ')}`;
+  const ou = e.lemme === 'trace' ? '' : 'ou ';
+  const parties = [];
+  if (e.probables.length) parties.push(`${ou}probablement ${e.probables.join(' ou ')}`);
+  if (e.possibles.length) parties.push(`${ou}peut-être ${e.possibles.join(' ou ')}`);
+  if (parties.length) t += ` : ${parties.join(' ; ')}`;
   if (e.ecartees.length) t += ` ; ${e.ecartees.map((x) => `${x.lettre} exclu${x.raison ? ` (${x.raison})` : ''}`).join(' ; ')}`;
   return t;
 }
@@ -197,7 +210,7 @@ function ficheSigne(c, s) {
   const m = s.mesures || {};
   const mesures = [m.hauteur_mm && `h. ${fr(m.hauteur_mm)} mm`, m.largeur_mm && `l. ${fr(m.largeur_mm)} mm`].filter(Boolean).join(', ');
   const alt = (a, classe) => h('li', { class: classe },
-    h('span', { class: 'grec lettre' }, a.lettre), ' ',
+    h('span', { class: 'grec lettre' }, a.lettre), ' ', h('span', { class: 'ed-role' }, ROLES[classe]), ' ',
     a.argument ? a.argument : h('em', {}, 'sans argument'),
     h('span', { class: 'ed-qui' }, ` — ${a.auteur || '?'}`),
     a.ecartee ? h('div', { class: 'ed-exclu' }, `Exclu${a.ecartee_par ? ` par ${a.ecartee_par}` : ''} : ${a.raison || 'sans raison'}`) : null);
@@ -211,7 +224,7 @@ function ficheSigne(c, s) {
           s.fin_mm != null ? `${fr(s.fin_mm)} mm de la fin de ligne` : '', mesures, `${ps.length} preuve(s)`].filter(Boolean).join(' · ')))),
     ret || possibles.length || ecartees.length ? h('ol', { class: 'ed-alts' },
       ret ? alt(ret, 'retenue') : null,
-      possibles.map((a) => alt(a, 'possible')),
+      possibles.map((a) => alt(a, roleDe(a))),
       ecartees.map((a) => alt(a, 'exclue'))) : null,
     s.notes ? h('p', { class: 'ed-arg' }, s.notes) : null,
     ps.length ? h('div', { class: 'ed-preuves' }, ps.map((p) => {
@@ -345,8 +358,8 @@ export async function exporterTEI(c, d) {
   for (const s of avecApparat) {
     const { ret, possibles, ecartees } = alternativesDe(c, s);
     t += `${n(5)}<app loc="${s.rangee}" from="#${s.id}">`;
-    if (ret) t += `<lem>${xml(ret.lettre)}</lem>`;
-    t += possibles.map((a) => `<rdg>${xml(a.lettre)}</rdg>`).join('');
+    t += ret ? `<lem>${xml(ret.lettre)}</lem>` : '<lem><gap reason="illegible" quantity="1" unit="character"/></lem>';
+    t += possibles.map((a) => `<rdg cert="${estProbable(a) ? 'medium' : 'low'}">${xml(a.lettre)}</rdg>`).join('');
     t += ecartees.map((a) => `<rdg type="exclu">${xml(a.lettre)}<note>${xml(a.raison || 'exclu')}</note></rdg>`).join('');
     t += '</app>';
   }
@@ -356,7 +369,7 @@ export async function exporterTEI(c, d) {
     const { ret, possibles, ecartees } = alternativesDe(c, s);
     const ps = c.preuvesDe(s.id);
     const parties = [`${xml(`${ligne(s.rangee)}, ${lieu(c, s)}`)}.`];
-    for (const [a, role] of [[ret, 'retenue'], ...possibles.map((a) => [a, 'possible']), ...ecartees.map((a) => [a, 'exclue'])]) {
+    for (const [a, role] of [[ret, 'retenue'], ...possibles.map((a) => [a, roleDe(a)]), ...ecartees.map((a) => [a, 'exclue'])]) {
       if (!a) continue;
       parties.push(`Lecture ${role} ${xml(a.lettre)} (${xml(a.auteur || '?')}) : ${xml(a.argument || 'sans argument')}${a.ecartee ? ` ; motif d'exclusion : ${xml(a.raison || '')}` : ''}.`);
     }
@@ -428,7 +441,7 @@ export function exporterLaTeX(c, d) {
     L.push(`\\subsection*{${tex(`${ligne(s.rangee)}, ${lieu(c, s)}`)} : ${tex(c.leyde(s))}}`);
     const m = s.mesures || {};
     L.push(`${tex(s.statut === 'trace' ? 'Trace illisible' : ret ? c.STATUTS[s.statut] : 'Sans lecture')}${m.hauteur_mm ? `, h.~${fr(m.hauteur_mm)}~mm` : ''}${m.largeur_mm ? `, l.~${fr(m.largeur_mm)}~mm` : ''}.`);
-    const alts = [[ret, 'Retenue'], ...possibles.map((a) => [a, 'Possible']), ...ecartees.map((a) => [a, 'Exclue'])].filter(([a]) => a);
+    const alts = [[ret, 'Retenue'], ...possibles.map((a) => [a, estProbable(a) ? 'Probable' : 'Possible']), ...ecartees.map((a) => [a, 'Exclue'])].filter(([a]) => a);
     if (alts.length) {
       L.push('\\begin{itemize}');
       for (const [a, role] of alts) {

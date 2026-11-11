@@ -91,6 +91,49 @@ const image = (id) => E.images.find((i) => i.id === id);
 const rangees = () => [...new Set([1, 2, 3, 4, ...E.signes.map((s) => s.rangee)])].sort((a, b) => a - b);
 const signesDe = (r) => E.signes.filter((s) => s.rangee === r).sort((a, b) => a.ordre - b.ordre);
 const retenue = (s) => (s.alternatives || []).find((a) => !a.ecartee);
+
+// Avis sur un candidat : probable, possible ou exclu. Les probables passent en tête.
+const AVIS = { probable: 'probable', possible: 'possible', exclue: 'exclu' };
+const RANG_AVIS = { probable: 0, possible: 1, exclue: 2 };
+const avisDe = (a) => (a.ecartee ? 'exclue' : a.avis === 'probable' ? 'probable' : 'possible');
+
+function ranger(s) {
+  s.alternatives = s.alternatives
+    .map((a, i) => [a, i])
+    .sort((x, y) => RANG_AVIS[avisDe(x[0])] - RANG_AVIS[avisDe(y[0])] || x[1] - y[1])
+    .map((x) => x[0]);
+}
+
+function fixerAvis(a, avis, raison) {
+  a.avis = avis;
+  a.ecartee = avis === 'exclue';
+  if (a.ecartee) {
+    a.raison = raison ?? a.raison ?? '';
+    a.ecartee_par = E.auteur;
+    a.ecartee_le = maintenant();
+  }
+}
+
+// Ajoute une ou plusieurs lettres (« ΝΗΜ », « Ν, Η ») avec un même avis ; une lettre déjà
+// proposée change d'avis et garde ses arguments.
+function ajouterCandidats(s, texte, avis, argument = '') {
+  s.alternatives ||= [];
+  const lettres = [...new Set([...(texte || '').normalize('NFC')].filter((c) => /\p{L}/u.test(c)))];
+  for (const lettre of lettres) {
+    let a = s.alternatives.find((x) => x.lettre === lettre);
+    if (!a) {
+      a = { lettre, argument: '', auteur: E.auteur, date: maintenant(), ecartee: false, raison: '' };
+      s.alternatives.push(a);
+    }
+    if (avis === 'exclue') fixerAvis(a, 'exclue', argument || a.raison);
+    else {
+      fixerAvis(a, avis);
+      if (argument && !(a.argument || '').includes(argument)) a.argument = [a.argument, argument].filter(Boolean).join(' ');
+    }
+  }
+  ranger(s);
+  return lettres.length;
+}
 const preuvesDe = (sid) => E.preuves.filter((p) => p.signe === sid).sort((a, b) => (b.qualite || 0) - (a.qualite || 0));
 
 function lacuneTexte(s) {
@@ -265,11 +308,15 @@ function tuile(s) {
       s.lacune?.largeur_mm ? h('span', { class: 'sous' }, `${s.lacune.largeur_mm} mm`) : null,
       h('span', { class: 'position' }, `occupe ${positionTexte(s)}`));
   }
-  const alts = (s.alternatives || []).filter((a) => !a.ecartee).map((a) => a.lettre);
+  const alts = (s.alternatives || []).filter((a) => !a.ecartee);
+  const exclus = (s.alternatives || []).filter((a) => a.ecartee).map((a) => a.lettre);
+  const montrer = alts.length > 1 || (s.statut === 'trace' && alts.length);
   return h('button', { class: `tuile statut-${s.statut}${choisi}`, onclick: () => selectionner(s.id) },
     h('span', { class: 'etiq' }, s.etiquette || ''),
     h('span', { class: 'glyphe grec' }, leyde(s)),
-    h('span', { class: 'sous grec' }, alts.length > 1 ? alts.join(' / ') : ' '),
+    h('span', { class: 'sous grec' },
+      montrer ? alts.map((a, i) => [i ? ' / ' : '', h('span', { class: `cand-${avisDe(a)}` }, a.lettre)]) : (exclus.length ? '' : '\u00a0'),
+      exclus.length ? h('span', { class: 'exclus', title: 'Exclus' }, `${montrer ? ' ' : ''}≠${exclus.join('')}`) : null),
     h('span', { class: 'position' }, positionTexte(s)),
     s.fin_mm != null ? h('span', { class: 'position', title: s.fin_provisoire ? 'Échelle provisoire' : null }, `${s.fin_provisoire ? '≈ ' : ''}${fr(s.fin_mm)} mm`) : null,
     h('span', { class: 'compte' },
@@ -360,12 +407,10 @@ function panneauLacune(s, maj) {
 function panneauSigne(s, maj) {
   s.alternatives ||= [];
   s.mesures ||= {};
-  const nouvelle = traduireGrec(h('input', { class: 'grec saisie-lettre', placeholder: 'Ν', maxlength: 4, autocomplete: 'off' }));
-  const argument = h('textarea', { rows: 2, placeholder: 'Pourquoi cette lettre ? (traits visibles, images, comparaison avec d\'autres signes)' });
-  const ajouter = async () => {
-    const lettre = nouvelle.value.trim();
-    if (!lettre) return toast('Indiquez une lettre.', true);
-    s.alternatives.push({ lettre, argument: argument.value.trim(), auteur: E.auteur, date: maintenant(), ecartee: false, raison: '' });
+  const nouvelle = traduireGrec(h('input', { class: 'grec saisie-lettre saisie-multiple', placeholder: 'ΝΗ', maxlength: 24, autocomplete: 'off' }));
+  const argument = h('textarea', { rows: 2, placeholder: 'Pourquoi ? (traits visibles ou absents, images, comparaison avec d\'autres signes) — pour une exclusion : le motif' });
+  const ajouter = (avis) => async () => {
+    if (!ajouterCandidats(s, nouvelle.value, avis, argument.value.trim())) return toast('Indiquez au moins une lettre.', true);
     await sauver('signes', s);
   };
   return [
@@ -376,14 +421,19 @@ function panneauSigne(s, maj) {
           Object.entries(STATUTS).map(([k, v]) => h('option', { value: k, selected: s.statut === k }, v))))),
       h('p', { class: 'leyde-grand grec' }, leyde(s))),
     h('section', {},
-      h('h3', {}, 'Lectures possibles'),
-      h('p', { class: 'aide' }, 'La première lecture non écartée est retenue. Classez-les avec ↑ ↓.'),
+      h('h3', {}, 'Candidats'),
+      h('p', { class: 'aide' }, s.statut === 'trace'
+        ? 'Trace illisible : aucune lecture n\'est retenue, mais on peut proposer des candidats probables ou possibles et en exclure d\'autres.'
+        : 'Les probables passent avant les possibles ; le premier candidat non exclu est la lecture retenue. Classez avec ↑ ↓.'),
       s.alternatives.length ? h('ol', { class: 'alternatives' }, s.alternatives.map((a, i) => alternative(s, a, i))) : h('p', { class: 'aide' }, 'Aucune lecture proposée.'),
       h('div', { class: 'ajout-alt' },
         h('div', { class: 'palette' }, [...PALETTE].map((c) => h('button', { type: 'button', class: 'grec', onclick: () => { nouvelle.value += c; nouvelle.focus(); } }, c))),
-        h('div', { class: 'ligne' }, nouvelle, h('small', {}, 'Saisie latine convertie (q = Θ, c = Ξ, y = Ψ, w = Ω, j = Ϲ)')),
+        h('div', { class: 'ligne' }, nouvelle, h('small', {}, 'Une ou plusieurs lettres. Saisie latine convertie (q = Θ, c = Ξ, y = Ψ, w = Ω, j = Ϲ)')),
         argument,
-        h('button', { class: 'primaire', onclick: ajouter }, 'Ajouter cette lecture'))),
+        h('div', { class: 'boutons-avis' },
+          h('button', { class: 'primaire', onclick: ajouter('probable') }, 'Probable'),
+          h('button', { onclick: ajouter('possible') }, 'Possible'),
+          h('button', { class: 'exclure', onclick: ajouter('exclue') }, 'Exclure')))),
     h('section', {},
       h('h3', {}, 'Mesures et notes'),
       h('div', { class: 'grille2' },
@@ -401,7 +451,15 @@ function alternative(s, a, i) {
     await sauver('signes', s);
   };
   const ps = preuvesDe(s.id).filter((p) => p.lettre === a.lettre);
-  return h('li', { class: a.ecartee ? 'ecartee' : (a === retenue(s) ? 'retenue' : '') },
+  const choixAvis = h('select', { class: 'choix-avis', title: 'Avis', onchange: async (e) => {
+    const v = e.target.value;
+    let raison;
+    if (v === 'exclue') { raison = prompt(`Pourquoi exclure ${a.lettre} ?`, a.raison || ''); if (raison === null) { e.target.value = avisDe(a); return; } }
+    fixerAvis(a, v, raison);
+    ranger(s);
+    await sauver('signes', s);
+  } }, Object.entries(AVIS).map(([k, v]) => h('option', { value: k, selected: avisDe(a) === k }, v)));
+  return h('li', { class: `avis-${avisDe(a)}${a === retenue(s) && s.statut !== 'trace' ? ' retenue' : ''}${a.ecartee ? ' ecartee' : ''}` },
     h('div', { class: 'alt-tete' },
       h('span', { class: 'grec lettre' }, a.lettre),
       h('span', { class: 'meta' }, `${a.auteur || '?'} · ${dateCourte(a.date)}`,
@@ -409,16 +467,15 @@ function alternative(s, a, i) {
       h('span', { class: 'outils' },
         h('button', { disabled: i === 0, title: 'Monter', onclick: () => echanger(i - 1) }, '↑'),
         h('button', { disabled: i === n - 1, title: 'Descendre', onclick: () => echanger(i + 1) }, '↓'),
-        a.ecartee
-          ? h('button', { onclick: async () => { a.ecartee = false; await sauver('signes', s); } }, 'Rétablir')
-          : h('button', { onclick: async () => {
-            const raison = prompt(`Pourquoi écarter ${a.lettre} ?`);
-            if (raison === null) return;
-            a.ecartee = true; a.raison = raison; a.ecartee_par = E.auteur; a.ecartee_le = maintenant();
-            await sauver('signes', s);
-          } }, 'Écarter'))),
+        choixAvis,
+        h('button', { title: 'Retirer ce candidat', onclick: async () => {
+          if (!confirm(`Retirer complètement ${a.lettre} (sans l'exclure) ?`)) return;
+          s.alternatives.splice(i, 1);
+          await sauver('signes', s);
+        } }, '×'))),
     h('textarea', { rows: 2, value: a.argument || '', placeholder: 'Argument', onchange: async (e) => { a.argument = e.target.value; await sauver('signes', s); } }),
-    a.ecartee ? h('p', { class: 'raison' }, `Écartée${a.ecartee_par ? ` par ${a.ecartee_par}` : ''} : ${a.raison || '(sans raison)'}`) : null);
+    a.ecartee ? h('p', { class: 'raison' }, `Exclu${a.ecartee_par ? ` par ${a.ecartee_par}` : ''} : `,
+      h('input', { class: 'raison-saisie', value: a.raison || '', placeholder: 'motif de l\'exclusion', onchange: async (e) => { a.raison = e.target.value; await sauver('signes', s); } })) : null);
 }
 
 function galerie(s) {
@@ -463,7 +520,7 @@ function historique(s) {
       v ? h('div', { class: 'version' },
         v.type === 'lacune' ? lacuneTexte(v) : [
           h('span', { class: 'grec' }, leyde(v)), ` (${STATUTS[v.statut] || v.statut}) — `,
-          (v.alternatives || []).map((a) => `${a.lettre}${a.ecartee ? ' [écartée]' : ''}`).join(', ') || 'aucune lecture']) : null);
+          (v.alternatives || []).map((a) => `${a.lettre} [${AVIS[avisDe(a)]}]`).join(', ') || 'aucun candidat']) : null);
   }));
 }
 
@@ -782,7 +839,9 @@ function editerPreuve(p, nouvelle = false) {
     const choixSigne = h('select', { required: true });
     const info = h('small', {});
     const statut = h('select', {}, Object.entries(STATUTS).map(([kk, v]) => h('option', { value: kk }, v)));
-    const lettre = traduireGrec(h('input', { class: 'grec saisie-lettre', value: p.lettre || '', maxlength: 4, list: 'lettres-signe', placeholder: 'Ν', autocomplete: 'off' }));
+    const lettre = traduireGrec(h('input', { class: 'grec saisie-lettre saisie-multiple', value: p.lettre || '', maxlength: 12, list: 'lettres-signe', placeholder: 'Ν', autocomplete: 'off' }));
+    const possibles = traduireGrec(h('input', { class: 'grec saisie-multiple', maxlength: 24, placeholder: 'ΗΜ', autocomplete: 'off' }));
+    const exclus = traduireGrec(h('input', { class: 'grec saisie-multiple', maxlength: 24, placeholder: 'ΛΔ', autocomplete: 'off' }));
     const liste = h('datalist', { id: 'lettres-signe' });
     const sens = h('select', {}, Object.entries(SENS).map(([kk, v]) => h('option', { value: kk, selected: p.sens === kk }, v)));
     const qualite = h('input', { type: 'range', min: 0, max: 5, value: p.qualite ?? 3 });
@@ -818,7 +877,7 @@ function editerPreuve(p, nouvelle = false) {
     };
     choixLigne.addEventListener('change', proposer);
     choixSigne.addEventListener('change', majSigne);
-    lettre.addEventListener('input', () => { if (lettre.value === '.') statut.value = 'trace'; });
+    lettre.addEventListener('input', () => { if (lettre.value.startsWith('.')) statut.value = 'trace'; });
     proposer();
 
     const fermer = (r) => { d.onclose = null; d.close(); fini(r); };
@@ -831,13 +890,19 @@ function editerPreuve(p, nouvelle = false) {
         const r = parseInt(sid.split(':')[1], 10);
         s = nouveauSigne(r, ordreApres(r));
       } else s = signe(sid);
-      const L = lettre.value.trim();
-      const lue = L && L !== '?' && L !== '.';
-      if (lue && sens.value !== 'contre' && !s.alternatives.some((a) => a.lettre === L)) {
-        s.alternatives.push({ lettre: L, argument: `Lu sur « ${im?.titre || im?.fichier || 'image'} ».`, auteur: E.auteur, date: maintenant(), ecartee: false, raison: '' });
+      const brut = lettre.value.trim();
+      const trace = brut.startsWith('.');
+      const probables = brut.replace(/^[.?]+/, '');
+      const nomImage = `« ${im?.titre || im?.fichier || 'image'} »`;
+      s.alternatives ||= [];
+      if (sens.value !== 'contre') {
+        ajouterCandidats(s, probables, 'probable', `Lu sur ${nomImage}.`);
+        ajouterCandidats(s, possibles.value, 'possible', `Proposé d'après ${nomImage}.`);
       }
-      s.statut = L === '.' ? 'trace' : statut.value;
-      Object.assign(p, { signe: s.id, ligne: choixLigne.value || false, sens: sens.value, lettre: lue ? L : '', qualite: +qualite.value, commentaire: comm.value.trim() });
+      ajouterCandidats(s, exclus.value, 'exclue', `d'après ${nomImage}${comm.value.trim() ? ` : ${comm.value.trim()}` : ''}`);
+      s.statut = trace ? 'trace' : statut.value;
+      const premiere = [...probables].find((c) => /\p{L}/u.test(c)) || '';
+      Object.assign(p, { signe: s.id, ligne: choixLigne.value || false, sens: sens.value, lettre: premiere, qualite: +qualite.value, commentaire: comm.value.trim() });
       if (nouvelle) { p.auteur = E.auteur; p.date = maintenant(); }
       ui.signe = s.id; ui.preuve = p.id;
       fermer(p);
@@ -848,7 +913,10 @@ function editerPreuve(p, nouvelle = false) {
       h('h2', {}, nouvelle ? 'Nouveau cadre' : 'Modifier le cadre'),
       h('div', { class: 'grille2' },
         champ('Ligne', choixLigne),
-        champ('Lettre lue', lettre, '? = non lue · . = trace')), liste,
+        champ('Lettre lue ou probables', lettre, 'ΝΗ = deux probables · ? = non lue · . = trace (suivi de probables : .ΝΗ)')), liste,
+      h('div', { class: 'grille2' },
+        champ('Autres candidats possibles', possibles),
+        champ('Candidats exclus', exclus, 'motif : le commentaire ci-dessous')),
       h('p', { class: 'info-position' }, info),
       champ('Signe', choixSigne),
       h('div', { class: 'grille2' },

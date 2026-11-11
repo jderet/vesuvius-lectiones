@@ -263,3 +263,22 @@ body.autonome .edition { margin: 24px auto; }
 .tuile.lacune.auto { border-color: var(--accent); }
 .tuile.lacune.auto .glyphe::after { content: " auto"; font-size: 10px; color: var(--accent); }
 .calque .ligne-zone { fill: rgba(224, 138, 0, .07); }
+
+/* candidats : probable, possible, exclu */
+.saisie-multiple { letter-spacing: .08em; }
+.saisie-lettre.saisie-multiple { width: 110px; }
+.boutons-avis { display: flex; gap: 6px; }
+.boutons-avis button { flex: 1; }
+.boutons-avis .exclure { color: var(--contre); }
+.alternatives li.avis-probable { border-left: 4px solid var(--accent); }
+.alternatives li.avis-possible { border-left: 4px solid var(--trait); }
+.alternatives li.avis-exclue { border-left: 4px solid var(--contre); opacity: .85; }
+.alternatives li.avis-exclue .lettre { text-decoration: line-through; color: var(--doux); }
+.choix-avis { width: auto; padding: 1px 4px; font-size: 12px; }
+.raison-saisie { display: inline-block; width: calc(100% - 120px); padding: 1px 5px; font-size: 12px; }
+.tuile .cand-probable { font-weight: 700; color: var(--encre); }
+.tuile .cand-possible { color: var(--doux); }
+.tuile .exclus { color: var(--contre); font-size: 11px; }
+.ed-alts li.probable { border-left-color: var(--accent); }
+.ed-alts li.possible { border-left-color: var(--trait); }
+.ed-role { font: 11px system-ui, sans-serif; color: var(--doux); text-transform: uppercase; letter-spacing: .04em; }
