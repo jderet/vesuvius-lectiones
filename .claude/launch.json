@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "lectiones", "runtimeExecutable": "python3", "runtimeArgs": ["serveur.py"], "port": 8358, "url": "http://127.0.0.1:8358" }
+  ]
+}

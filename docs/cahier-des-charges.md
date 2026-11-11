@@ -17,7 +17,7 @@ Issu de l'entretien du 2026-11-11. Objet : PHerc0358, une zone de 4 rangées (R?
 | Images | Stockées dans le dépôt via **Git LFS**. |
 | Métadonnées d'image | Volume et résolution (ex. 20250821151737, 9,362 µm), site, surface ; modèle d'encre et paramètres (Reader V3, plans, passes, profondeurs, rotation, ton) ; aplanissement et chemin tifxyz. |
 | Preuves | On **dessine un cadre** autour d'un signe sur une image ; le cadre est attaché à une lecture comme preuve **pour** ou **contre**, avec un commentaire. |
-| Positions | Chaque rangée est une suite de **signes ancrés** et de **lacunes estimées** (« 2–4 lettres », largeur en mm, recalculée d'après la largeur moyenne des lettres). |
+| Positions | Chaque rangée est une suite de **signes ancrés** et de **lacunes estimées** (« 2–4 lettres », largeur en mm, recalculée d'après la largeur moyenne des lettres). La **fin de ligne est connue** : les positions se comptent depuis la droite (fin −1 = dernière lettre), en fourchette quand une lacune incertaine s'intercale. |
 | Certitude | **Conventions de Leyde** (sûre / pointée / trace illisible) + **alternatives classées** par signe (ex. Α ou Λ ou Δ), chacune argumentée. |
 | Opus 5.5 | Appelé via la CLI **`claude -p`** de chaque membre, sur **son abonnement** (aucune clé d'API). Reçoit la grille de lettres avec certitudes **et les découpes** des signes douteux. Contexte fourni : grec en majuscules sans accents, milieu philodéméen / épicurien. |
 | Rendu | Page **HTML / PDF** justifiée, **Leyde** avec apparat, export **EpiDoc / TEI**, export **LaTeX**. |

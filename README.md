@@ -1,9 +1,43 @@
 # vesuvius-lectiones
 
-Atelier web de déchiffrement d'un papyrus d'Herculanum (PHerc0358, site B, surface WL) :
+Atelier web local de déchiffrement d'un papyrus d'Herculanum (PHerc0358, site B, surface WL) :
 
 - registre des **hypothèses de lettres**, signe par signe, rattachées aux images qui les appuient ou les contredisent ;
-- **propositions de mots** demandées à Claude Opus 5.5 à partir des lettres établies et incertaines ;
-- **rendu final** organisé (texte diplomatique, apparat, justification de chaque lecture).
+- **propositions de mots** demandées à Claude Opus 5.5 à partir des lettres établies et incertaines *(à venir)* ;
+- **rendu final** organisé : texte selon Leyde, apparat, justification de chaque lecture *(à venir)*.
 
-Statut : cadrage en cours (voir `docs/cahier-des-charges.md`).
+Cadrage : [`docs/cahier-des-charges.md`](docs/cahier-des-charges.md).
+
+## Lancer
+
+Prérequis : Python 3.9+ (aucune dépendance), Git et [Git LFS](https://git-lfs.com).
+
+```bash
+git clone https://github.com/jderet/vesuvius-lectiones.git
+cd vesuvius-lectiones
+git lfs install
+python3 serveur.py
+```
+
+Puis ouvrir <http://127.0.0.1:8358>. Votre nom d'auteur est celui de `git config user.name`.
+
+## Utilisation
+
+- **Transcription** : une rangée par ligne, alignée sur la **fin de ligne** (connue). Chaque signe affiche sa position depuis la fin (`fin −1` = dernière lettre). Une lacune de longueur incertaine à droite donne une fourchette (`fin −3 à −6`). On ajoute les signes par la gauche, ou avant/après un signe depuis son panneau.
+- **Signe** : statut de Leyde (sûre / douteuse / trace), lectures possibles classées (la première non écartée est retenue), chacune avec son argument ; une lecture écartée garde sa raison. Saisie grecque directe ou par translittération (`q` = Θ, `c` = Ξ, `y` = Ψ, `w` = Ω, `j` = Ϲ).
+- **Images et preuves** : ajouter des images PNG/JPEG/WebP, renseigner leurs métadonnées (volume, résolution, surface, encre, aplanissement, tifxyz), puis **glisser sur l'image** pour cadrer un signe. Le cadre devient une preuve *pour*, *contre* ou *observation*, avec une note de qualité. Le panneau du signe montre toutes ses découpes, de la meilleure image à la moins bonne.
+- **Enregistrer / synchroniser** : commit des données, puis `pull --rebase` et `push`. En cas de conflit, il faut le résoudre dans un terminal.
+
+## Données
+
+Un fichier JSON par objet, pour que Git fusionne facilement :
+
+```
+data/images/<id>.json    métadonnées d'une image (le fichier est dans images/, via LFS)
+data/signes/<id>.json    signe ou lacune : rangée, ordre, statut, lectures, mesures
+data/preuves/<id>.json   cadre (fractions de l'image), signe, sens, lettre visée, qualité
+```
+
+L'historique d'un signe (panneau → « Historique Git ») vient de `git log` sur son fichier.
+
+Données de départ : l'image d'examen WL « zone entière » avec les sept signes mesurés (a–g) dans sa légende, sans lecture, et une lacune non estimée entre le dernier signe placé et la fin de chaque rangée.

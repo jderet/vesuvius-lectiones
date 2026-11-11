@@ -1,0 +1,17 @@
+{
+  "id": "p-wl-a",
+  "signe": "s-wl-a",
+  "image": "i-wl-zone-entiere",
+  "cadre": {
+    "x": 0.534,
+    "y": 0.27132,
+    "l": 0.094,
+    "h": 0.074
+  },
+  "sens": "observation",
+  "lettre": "",
+  "qualite": 3,
+  "commentaire": "Signe mesuré (crochets bleus de l'image).",
+  "auteur": "import initial",
+  "date": "2026-11-11T10:00:00+01:00"
+}

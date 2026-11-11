@@ -1,0 +1,16 @@
+{
+  "id": "s-wl-c",
+  "type": "signe",
+  "rangee": 3,
+  "ordre": 3,
+  "etiquette": "c",
+  "statut": "pointee",
+  "alternatives": [],
+  "mesures": {
+    "hauteur_mm": 2.6,
+    "largeur_mm": 1.0
+  },
+  "notes": "Mesures reprises de la légende de l'image d'examen WL (zone entière). Rangée = hypothèse R?3.",
+  "cree_par": "import initial",
+  "cree_le": "2026-11-11T10:00:00+01:00"
+}

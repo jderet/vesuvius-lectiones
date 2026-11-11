@@ -1,0 +1,16 @@
+{
+  "id": "i-wl-zone-entiere",
+  "fichier": "images/PHerc0358_siteB_WL_zone-entiere.webp",
+  "titre": "Site B, surface WL — zone entière, image d'examen",
+  "volume": "20250821151737",
+  "resolution_um": "9,362",
+  "site": "B",
+  "surface": "WL (W2 de fable0358_gauche + flanc supérieur du pli, rangées 3 et 4)",
+  "encre_modele": "Reader V3 gelé (aucun entraînement)",
+  "encre_parametres": "17 plans centrés sur l'interface air/papyrus, moyenne de 4 passes (profondeur 0, −2, +2 voxels ; entrée tournée de 90°). Ton linéaire 0,20 (blanc) à 0,70 (noir).",
+  "aplanissement": "un seul aplanissement flatboi/SLIM",
+  "tifxyz": "surfaces/PHerc0358_fable_avantbeta_WL.tifxyz",
+  "notes": "Signes f et g (à gauche de la charnière) nouveaux et non relus à l'aveugle. Bande de la charnière et trous interpolés. Cadre orange : fenêtre de 4 cm² (26,3 × 15,1 mm nominaux).",
+  "ajoutee_par": "import initial",
+  "ajoutee_le": "2026-11-11T10:00:00+01:00"
+}
