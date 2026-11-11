@@ -241,3 +241,24 @@ body.autonome .edition { margin: 24px auto; }
   @page { margin: 2cm; }
 }
 .restitution-corps .ligne button { white-space: nowrap; }
+
+/* lignes, échelle et outils de l'image */
+.outils { display: flex; gap: 2px; margin: 0 8px; }
+.outils button.actif { background: var(--accent); border-color: var(--accent); color: #fff; }
+.aide-outil { margin: 0; }
+.alerte { color: var(--contre); }
+.calque { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.calque * { vector-effect: non-scaling-stroke; fill: none; }
+.ligne-trait { stroke: #e08a00; stroke-width: 2; opacity: .85; }
+.ligne-trait.active { stroke-width: 3.5; opacity: 1; }
+.trace-en-cours { stroke: #e08a00; stroke-width: 2; stroke-dasharray: 6 4; }
+.echelle-trait { stroke: #c026d3; stroke-width: 3; }
+.echelle-trait.en-cours { stroke-dasharray: 4 3; }
+.zone-image.outil-ligne, .zone-image.outil-echelle { cursor: copy; }
+.zone-image.outil-ligne .cadre, .zone-image.outil-echelle .cadre { pointer-events: none; }
+.etiquette-ligne { position: absolute; transform: translate(6px, -50%); padding: 0 5px; font-size: 11px; font-weight: 600; background: #e08a00; border-color: #e08a00; color: #fff; border-radius: 4px; white-space: nowrap; }
+.etiquette-echelle { position: absolute; transform: translate(-50%, -140%); padding: 0 4px; font-size: 11px; background: #c026d3; color: #fff; border-radius: 3px; pointer-events: none; }
+.cadre.hors-ligne { border-style: dotted; }
+.info-position { font-size: 12.5px; color: var(--doux); margin: 0 0 8px; min-height: 1em; }
+.tuile.lacune.auto { border-color: var(--accent); }
+.tuile.lacune.auto .glyphe::after { content: " auto"; font-size: 10px; color: var(--accent); }

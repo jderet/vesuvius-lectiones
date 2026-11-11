@@ -1,6 +1,7 @@
 // vesuvius-lectiones — interface locale (sans dépendance).
 
 import { vueEdition } from './edition.js';
+import { dims, fr, geometrieCadre, geometriePreuve, ligneProche, pxParMm, recalculer, signeCorrespondant } from './geometrie.js';
 
 const TRANSLIT = { a: 'Α', b: 'Β', g: 'Γ', d: 'Δ', e: 'Ε', z: 'Ζ', h: 'Η', q: 'Θ', i: 'Ι', k: 'Κ', l: 'Λ', m: 'Μ', n: 'Ν', c: 'Ξ', o: 'Ο', p: 'Π', r: 'Ρ', s: 'Σ', j: 'Ϲ', t: 'Τ', u: 'Υ', f: 'Φ', x: 'Χ', y: 'Ψ', w: 'Ω' };
 const PALETTE = 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣϹΤΥΦΧΨΩ';
@@ -8,8 +9,8 @@ const STATUTS = { sure: 'sûre', pointee: 'douteuse (pointée)', trace: 'trace i
 const SENS = { pour: 'pour', contre: 'contre', observation: 'observation' };
 const POINT = '̣';
 
-let E = { auteur: '', images: [], signes: [], preuves: [], rangees: [], projet: [] };
-const ui = { vue: 'transcription', image: null, signe: null, preuve: null, zoom: 1, historique: null };
+let E = { auteur: '', images: [], signes: [], preuves: [], rangees: [], projet: [], lignes: [] };
+const ui = { vue: 'transcription', image: null, signe: null, preuve: null, zoom: 1, historique: null, outil: 'cadre', trace: [] };
 
 // ---------- utilitaires ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -55,7 +56,7 @@ const nouvelId = (p) => `${p}-${crypto.randomUUID().slice(0, 8)}`;
 const maintenant = () => new Date().toISOString();
 const dateCourte = (d) => (d ? new Date(d).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '');
 
-async function sauver(coll, obj) {
+async function sauver(coll, obj, rendreApres = true) {
   obj.modifie_par = E.auteur;
   obj.modifie_le = maintenant();
   try {
@@ -67,8 +68,7 @@ async function sauver(coll, obj) {
   const l = E[coll];
   const i = l.findIndex((o) => o.id === obj.id);
   if (i < 0) l.push(obj); else l[i] = obj;
-  rendre();
-  rafraichirGit();
+  if (rendreApres) { rendre(); rafraichirGit(); }
 }
 
 async function supprimer(coll, id) {
@@ -206,12 +206,15 @@ function rendre() {
   document.querySelectorAll('nav a').forEach((a) => a.classList.toggle('actif', a.dataset.vue === ui.vue));
   const app = $('#app');
   const defilement = $('.panneau')?.scrollTop;
+  const def = $('.cadre-defilant');
+  const vue = def ? [def.scrollLeft, def.scrollTop] : null;
   app.replaceChildren();
   if (ui.vue === 'transcription') app.append(h('div', { class: 'disposition deux' }, vueTranscription(), panneau()));
   else if (ui.vue === 'images') app.append(h('div', { class: 'disposition trois' }, listeImages(), vueImage(), panneau()));
   else if (ui.vue === 'edition') app.append(vueEdition(contexte()));
   else app.append(vueGit());
   if (defilement && $('.panneau')) $('.panneau').scrollTop = defilement;
+  if (vue && $('.cadre-defilant')) [$('.cadre-defilant').scrollLeft, $('.cadre-defilant').scrollTop] = vue;
 }
 
 function selectionner(sid, preuve = null) {
@@ -257,7 +260,7 @@ function tuile(s) {
   const contre = ps.filter((p) => p.sens === 'contre').length;
   const choisi = ui.signe === s.id ? ' choisi' : '';
   if (s.type === 'lacune') {
-    return h('button', { class: 'tuile lacune' + choisi, onclick: () => selectionner(s.id) },
+    return h('button', { class: 'tuile lacune' + (s.auto ? ' auto' : '') + choisi, title: s.auto ? 'Lacune estimée automatiquement' : null, onclick: () => selectionner(s.id) },
       h('span', { class: 'glyphe' }, lacuneTexte(s)),
       s.lacune?.largeur_mm ? h('span', { class: 'sous' }, `${s.lacune.largeur_mm} mm`) : null,
       h('span', { class: 'position' }, `occupe ${positionTexte(s)}`));
@@ -268,6 +271,7 @@ function tuile(s) {
     h('span', { class: 'glyphe grec' }, leyde(s)),
     h('span', { class: 'sous grec' }, alts.length > 1 ? alts.join(' / ') : ' '),
     h('span', { class: 'position' }, positionTexte(s)),
+    s.fin_mm != null ? h('span', { class: 'position' }, `${fr(s.fin_mm)} mm`) : null,
     h('span', { class: 'compte' },
       pour ? h('span', { class: 'pour' }, `+${pour}`) : null,
       contre ? h('span', { class: 'contre' }, `−${contre}`) : null,
@@ -291,11 +295,11 @@ function panneau() {
     return h('aside', { class: 'panneau vide' },
       h('p', {}, 'Choisissez un signe dans la transcription, ou dessinez un cadre sur une image.'));
   }
-  const maj = (f) => async () => { f(); await sauver('signes', s); };
+  const maj = (f) => async () => { f(); if (s.auto) s.auto = false; await sauver('signes', s); };
   const r = s.rangee;
   return h('aside', { class: 'panneau' },
     h('div', { class: 'panneau-titre' },
-      h('h2', {}, s.type === 'lacune' ? `Lacune · rangée ${r}` : `Signe · rangée ${r}`, h('small', { class: 'meta' }, ` · ${positionTexte(s)}`)),
+      h('h2', {}, s.type === 'lacune' ? `Lacune${s.auto ? ' automatique' : ''} · rangée ${r}` : `Signe · rangée ${r}`, h('small', { class: 'meta' }, ` · ${positionTexte(s)}${s.fin_mm != null ? ` · ${fr(s.fin_mm)} mm de la fin` : ''}`)),
       h('button', { class: 'fermer', title: 'Fermer', onclick: () => selectionner(null) }, '×')),
     h('div', { class: 'deplacement' },
       h('span', {}, 'Insérer avant :'),
@@ -335,8 +339,7 @@ async function supprimerSigne(s) {
   for (const p of ps) await supprimer('preuves', p.id);
   await supprimer('signes', s.id);
   ui.signe = null;
-  rendre();
-  rafraichirGit();
+  await recalculerTout(true);
 }
 
 function panneauLacune(s, maj) {
@@ -431,6 +434,7 @@ function galerie(s) {
           h('strong', {}, `${SENS[p.sens]}${p.lettre ? ' ' : ''}`, p.lettre ? h('span', { class: 'grec' }, p.lettre) : null),
           ` · qualité ${'★'.repeat(p.qualite || 0)}${'☆'.repeat(5 - (p.qualite || 0))}`,
           h('br'), h('span', { class: 'meta' }, img ? img.titre || img.fichier : 'image supprimée'),
+          (() => { const g = geometriePreuve(E, p); return g ? [h('br'), h('span', { class: 'meta' }, `R?${g.rangee} · ${fr(g.fin_mm)} mm de la fin`)] : null; })(),
           p.commentaire ? h('p', {}, p.commentaire) : null,
           h('span', { class: 'meta' }, `${p.auteur || '?'} · ${dateCourte(p.date)} `),
           h('button', { class: 'lien', onclick: () => editerPreuve(p) }, 'modifier')));
@@ -471,19 +475,30 @@ function listeImages() {
     h('button', { class: 'primaire', onclick: () => fichier.click() }, 'Ajouter des images'), fichier,
     h('ul', {}, E.images.slice().sort((a, b) => (a.ajoutee_le || '').localeCompare(b.ajoutee_le || '')).map((im) => {
       const n = E.preuves.filter((p) => p.image === im.id).length;
+      const nl = E.lignes.filter((l) => l.image === im.id).length;
       return h('li', { class: ui.image === im.id ? 'choisie' : '' },
         h('a', { href: `#/images/${im.id}` },
           h('img', { src: '/' + im.fichier, alt: '', loading: 'lazy' }),
-          h('span', {}, im.titre || im.fichier, h('small', {}, `${n} cadre(s)`))));
+          h('span', {}, im.titre || im.fichier, h('small', {}, `${nl} ligne(s) · ${n} cadre(s)${im.echelle ? '' : ' · sans échelle'}`))));
     })));
+}
+
+async function dimensionsFichier(f) {
+  try {
+    const b = await createImageBitmap(f);
+    const d = [b.width, b.height];
+    b.close();
+    return d;
+  } catch { return [null, null]; }
 }
 
 async function televerser(fichiers) {
   let derniere = null;
   for (const f of fichiers) {
     try {
+      const [l, hh] = await dimensionsFichier(f);
       const r = await api('POST', `/api/televerser?nom=${encodeURIComponent(f.name)}`, f, true);
-      const im = { id: nouvelId('i'), fichier: r.fichier, titre: f.name.replace(/\.[^.]+$/, ''), ajoutee_par: E.auteur, ajoutee_le: maintenant() };
+      const im = { id: nouvelId('i'), fichier: r.fichier, titre: f.name.replace(/\.[^.]+$/, ''), largeur_px: l, hauteur_px: hh, ajoutee_par: E.auteur, ajoutee_le: maintenant() };
       await sauver('images', im);
       derniere = im.id;
     } catch (e) { toast(`${f.name} : ${e.message}`, true); }
@@ -497,52 +512,126 @@ const CHAMPS_IMAGE = [
   ['tifxyz', 'Chemin tifxyz'], ['notes', 'Notes', true],
 ];
 
+const OUTILS = { cadre: 'Cadrer une lettre', ligne: 'Tracer une ligne', echelle: 'Tracer l\'échelle' };
+const SVG = 'http://www.w3.org/2000/svg';
+function svg(tag, attrs = {}, ...enfants) {
+  const el = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attrs)) if (v != null) el.setAttribute(k, v);
+  for (const e of enfants.flat()) if (e) el.append(e);
+  return el;
+}
+const pointsSvg = (pts) => pts.map((p) => `${p.x},${p.y}`).join(' ');
+
+async function recalculerTout(forcer = false) {
+  const { maj, suppr } = recalculer(E, E.auteur, maintenant());
+  try {
+    for (const s of maj) await sauver('signes', s, false);
+    for (const id of suppr) await supprimer('signes', id);
+  } catch { /* erreur déjà signalée */ }
+  if (forcer || maj.length || suppr.length) rendre();
+  rafraichirGit();
+}
+
+function aideOutil(im, lignes, k) {
+  if (ui.outil === 'ligne') {
+    return [
+      'Cliquez le long du pied des lettres, de gauche à droite ; le dernier point est la fin de ligne. ',
+      'Entrée ou double-clic : terminer · Retour arrière : effacer le dernier point · Échap : annuler.',
+      ui.trace.length ? [' ', h('button', { onclick: terminerTrace }, `Terminer (${ui.trace.length} points)`), ' ', h('button', { onclick: () => { ui.trace = []; rendre(); } }, 'Annuler')] : null,
+    ];
+  }
+  if (ui.outil === 'echelle') return 'Cliquez les deux extrémités de la barre d\'échelle (1 cm par défaut).';
+  return [
+    'Glissez autour d\'une lettre ; cliquez sur un cadre pour ouvrir son signe.',
+    !lignes.length ? h('span', { class: 'alerte' }, ' Tracez d\'abord les lignes.') : null,
+    !k ? h('span', { class: 'alerte' }, ' Sans échelle, les positions et les lacunes ne sont pas calculées.') : null,
+  ];
+}
+
 function vueImage() {
   const im = image(ui.image);
   if (!im) return h('section', { class: 'visionneuse vide' }, h('p', {}, E.images.length ? 'Choisissez une image.' : 'Ajoutez une première image d\'examen.'));
   const maj = (k) => async (e) => { im[k] = e.target.value; await sauver('images', im); };
+  const k = pxParMm(im);
+  const lignes = E.lignes.filter((l) => l.image === im.id).sort((a, b) => a.rangee - b.rangee);
   const cadres = E.preuves.filter((p) => p.image === im.id);
-  const zone = h('div', { class: 'zone-image', style: `width:${ui.zoom * 100}%` },
-    h('img', { src: '/' + im.fichier, alt: im.titre || '', draggable: 'false' }),
+  const img = h('img', { src: '/' + im.fichier, alt: im.titre || '', draggable: 'false' });
+  if (!dims(im)) {
+    img.addEventListener('load', async () => {
+      im.largeur_px = img.naturalWidth;
+      im.hauteur_px = img.naturalHeight;
+      await sauver('images', im, false);
+      await recalculerTout(true);
+    }, { once: true });
+  }
+  const trace = svg('polyline', { class: ui.outil === 'echelle' ? 'echelle-trait en-cours' : 'trace-en-cours', points: pointsSvg(ui.trace) });
+  const calque = svg('svg', { class: 'calque', viewBox: '0 0 1 1', preserveAspectRatio: 'none' },
+    lignes.map((l) => svg('polyline', { class: `ligne-trait${ui.signe && signe(ui.signe)?.rangee === l.rangee ? ' active' : ''}`, points: pointsSvg(l.points) })),
+    im.echelle ? svg('line', { class: 'echelle-trait', x1: im.echelle.x1, y1: im.echelle.y1, x2: im.echelle.x2, y2: im.echelle.y2 }) : null,
+    trace);
+  const zone = h('div', { class: `zone-image outil-${ui.outil}`, style: `width:${ui.zoom * 100}%` },
+    img, calque,
+    lignes.map((l) => {
+      const fin = l.points[l.points.length - 1];
+      return h('button', { class: 'etiquette-ligne', style: `left:${fin.x * 100}%;top:${fin.y * 100}%`, title: 'Fin de ligne — cliquer pour modifier', onclick: () => editerLigne(l) }, `R?${l.rangee} ‖`);
+    }),
+    im.echelle ? h('span', { class: 'etiquette-echelle', style: `left:${(im.echelle.x1 + im.echelle.x2) * 50}%;top:${(im.echelle.y1 + im.echelle.y2) * 50}%` }, `${fr(im.echelle.mm)} mm`) : null,
     cadres.map((p) => {
       const s = signe(p.signe);
       return h('button', {
-        class: `cadre sens-${p.sens}${ui.signe === p.signe ? ' du-signe' : ''}${ui.preuve === p.id ? ' choisi' : ''}`,
+        class: `cadre sens-${p.sens}${ui.signe === p.signe ? ' du-signe' : ''}${ui.preuve === p.id ? ' choisi' : ''}${p.ligne ? '' : ' hors-ligne'}`,
         style: `left:${p.cadre.x * 100}%;top:${p.cadre.y * 100}%;width:${p.cadre.l * 100}%;height:${p.cadre.h * 100}%`,
-        title: `${nomSigne(s)} — ${SENS[p.sens]} ${p.lettre || ''}`,
-        onclick: () => selectionner(p.signe, p.id),
-      }, h('span', {}, s ? (s.etiquette || leyde(s)) : '?', p.lettre ? ` ${p.lettre}` : ''));
+        title: `${nomSigne(s)} — ${SENS[p.sens]} ${p.lettre || ''}${p.ligne ? '' : ' (hors ligne)'}`,
+        onclick: () => (ui.outil === 'cadre' ? (ui.signe === p.signe && ui.preuve === p.id ? editerPreuve(p) : selectionner(p.signe, p.id)) : null),
+      }, h('span', {}, p.lettre || (s ? leyde(s) : '?')));
     }));
-  activerDessin(zone, im);
+  activerDessin(zone, im, trace);
   return h('section', { class: 'visionneuse' },
     h('details', { class: 'meta-image', open: !im.volume },
       h('summary', {}, h('strong', {}, im.titre || im.fichier), h('span', { class: 'meta' }, ` · ${[im.volume, im.resolution_um && `${im.resolution_um} µm`, im.site, im.surface, im.encre_modele].filter(Boolean).join(' · ') || 'métadonnées à compléter'}`)),
-      h('div', { class: 'grille-meta' }, CHAMPS_IMAGE.map(([k, lib, long]) => champ(lib,
-        long ? h('textarea', { rows: 2, value: im[k] || '', onchange: maj(k) }) : h('input', { value: im[k] || '', onchange: maj(k) })))),
-      h('p', { class: 'meta' }, `Fichier : ${im.fichier} · ajoutée par ${im.ajoutee_par || '?'} le ${dateCourte(im.ajoutee_le)} `,
+      h('div', { class: 'grille-meta' }, CHAMPS_IMAGE.map(([kk, lib, long]) => champ(lib,
+        long ? h('textarea', { rows: 2, value: im[kk] || '', onchange: maj(kk) }) : h('input', { value: im[kk] || '', onchange: maj(kk) })))),
+      h('p', { class: 'meta' }, `Fichier : ${im.fichier}${dims(im) ? ` (${im.largeur_px} × ${im.hauteur_px} px)` : ''} · ajoutée par ${im.ajoutee_par || '?'} le ${dateCourte(im.ajoutee_le)} `,
         h('button', { class: 'lien danger', onclick: () => supprimerImage(im) }, 'supprimer l\'image'))),
     h('div', { class: 'barre' },
       h('button', { onclick: () => { ui.zoom = Math.max(0.5, ui.zoom / 1.25); rendre(); } }, '−'),
       h('span', {}, `${Math.round(ui.zoom * 100)} %`),
       h('button', { onclick: () => { ui.zoom = Math.min(8, ui.zoom * 1.25); rendre(); } }, '+'),
-      h('span', { class: 'aide' }, 'Glissez sur l\'image pour cadrer un signe ; cliquez sur un cadre pour ouvrir le signe.')),
+      h('div', { class: 'outils' }, Object.entries(OUTILS).map(([o, lib]) => h('button', {
+        class: ui.outil === o ? 'actif' : '',
+        onclick: () => { ui.outil = o; ui.trace = []; rendre(); },
+      }, lib))),
+      h('span', { class: 'meta' }, k ? `Échelle : ${fr(k, 1)} px/mm` : 'Pas d\'échelle')),
+    h('p', { class: 'aide aide-outil' }, aideOutil(im, lignes, k)),
     h('div', { class: 'cadre-defilant' }, zone));
 }
 
-function activerDessin(zone, im) {
+function activerDessin(zone, im, trace) {
   let depart = null, rect = null;
   const pos = (e) => {
     const b = zone.getBoundingClientRect();
     return { x: Math.min(1, Math.max(0, (e.clientX - b.left) / b.width)), y: Math.min(1, Math.max(0, (e.clientY - b.top) / b.height)) };
   };
   zone.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 || e.target.closest('.cadre')) return;
+    if (e.button !== 0 || e.target.closest('.cadre, .etiquette-ligne')) return;
     e.preventDefault();
-    zone.setPointerCapture(e.pointerId);
+    if (ui.outil !== 'cadre') {
+      const p = pos(e);
+      const b = zone.getBoundingClientRect();
+      const der = ui.trace[ui.trace.length - 1];
+      if (der && Math.hypot((p.x - der.x) * b.width, (p.y - der.y) * b.height) < 4) return; // double-clic
+      ui.trace.push({ x: +p.x.toFixed(5), y: +p.y.toFixed(5) });
+      trace.setAttribute('points', pointsSvg(ui.trace));
+      if (ui.outil === 'echelle' && ui.trace.length === 2) terminerTrace();
+      else if (ui.trace.length === 1) rendre();
+      return;
+    }
+    try { zone.setPointerCapture(e.pointerId); } catch { /* pointeur synthétique */ }
     depart = pos(e);
     rect = h('div', { class: 'cadre en-cours' });
     zone.append(rect);
   });
+  zone.addEventListener('dblclick', () => { if (ui.outil === 'ligne') terminerTrace(); });
   zone.addEventListener('pointermove', (e) => {
     if (!depart) return;
     const p = pos(e);
@@ -557,75 +646,199 @@ function activerDessin(zone, im) {
     const cadre = { x: Math.min(p.x, depart.x), y: Math.min(p.y, depart.y), l: Math.abs(p.x - depart.x), h: Math.abs(p.y - depart.y) };
     depart = null;
     if (cadre.l < 0.004 || cadre.h < 0.004) { rect.remove(); return; }
-    for (const k in cadre) cadre[k] = +cadre[k].toFixed(5);
-    editerPreuve({ id: nouvelId('p'), image: im.id, cadre, signe: ui.signe, sens: 'pour', lettre: '', qualite: 3, commentaire: '' }, true)
+    for (const kk in cadre) cadre[kk] = +cadre[kk].toFixed(5);
+    const lg = ligneProche(E, im, cadre);
+    editerPreuve({ id: nouvelId('p'), image: im.id, cadre, ligne: lg?.id || null, signe: null, sens: 'pour', lettre: '', qualite: 3, commentaire: '' }, true)
       .finally(() => rect.remove());
   });
+}
+
+async function terminerTrace() {
+  const im = image(ui.image);
+  if (!im) return;
+  const pts = ui.trace.slice();
+  if (ui.outil === 'echelle') {
+    if (pts.length < 2) return;
+    const mm = nombre(prompt('Longueur de cette barre, en mm :', '10'));
+    ui.trace = [];
+    if (!(mm > 0)) { rendre(); return; }
+    im.echelle = { x1: pts[0].x, y1: pts[0].y, x2: pts[1].x, y2: pts[1].y, mm };
+    ui.outil = 'cadre';
+    await sauver('images', im, false);
+    await recalculerTout(true);
+    return;
+  }
+  if (pts.length < 2) return toast('Une ligne demande au moins deux points.', true);
+  if (pts[0].x > pts[pts.length - 1].x) pts.reverse(); // la fin de ligne est à droite
+  const lignes = E.lignes.filter((l) => l.image === im.id);
+  const yMoy = (l) => l.reduce((a, p) => a + p.y, 0) / l.length;
+  const y = yMoy(pts);
+  const dessus = lignes.filter((l) => yMoy(l.points) < y).sort((a, b) => yMoy(b.points) - yMoy(a.points))[0];
+  const dessous = lignes.filter((l) => yMoy(l.points) > y).sort((a, b) => yMoy(a.points) - yMoy(b.points))[0];
+  const proposee = dessus ? dessus.rangee + 1 : dessous ? Math.max(1, dessous.rangee - 1) : 1;
+  const r = parseInt(prompt('Numéro de rangée de cette ligne :', proposee), 10);
+  if (!(r >= 1)) return;
+  const ancienne = lignes.find((l) => l.rangee === r);
+  if (ancienne && !confirm(`Cette image a déjà une ligne R?${r}. La remplacer ?`)) return;
+  const lg = { id: nouvelId('l'), image: im.id, rangee: r, points: pts, auteur: E.auteur, date: maintenant() };
+  if (ancienne) {
+    await supprimer('lignes', ancienne.id);
+    for (const p of E.preuves.filter((x) => x.ligne === ancienne.id)) p.ligne = null;
+  }
+  ui.trace = [];
+  await sauver('lignes', lg, false);
+  for (const p of E.preuves.filter((x) => x.image === im.id && !x.ligne)) {
+    if (ligneProche(E, im, p.cadre)?.id === lg.id) { p.ligne = lg.id; await sauver('preuves', p, false); }
+  }
+  await recalculerTout(true);
+}
+
+function editerLigne(l) {
+  const d = $('#dialogue');
+  const n = E.preuves.filter((p) => p.ligne === l.id).length;
+  const num = h('input', { type: 'number', min: 1, value: l.rangee });
+  d.replaceChildren(h('form', { method: 'dialog', onsubmit: async (e) => {
+    e.preventDefault();
+    const r = parseInt(num.value, 10);
+    if (!(r >= 1)) return toast('Numéro de rangée invalide.', true);
+    l.rangee = r;
+    d.close();
+    await sauver('lignes', l, false);
+    await recalculerTout(true);
+  } },
+    h('h2', {}, `Ligne R?${l.rangee}`),
+    h('p', { class: 'aide' }, `${l.points.length} points · ${n} cadre(s) rattaché(s) · tracée par ${l.auteur || '?'} le ${dateCourte(l.date)}.`),
+    champ('Numéro de rangée', num, 'Les signes cadrés sur cette ligne suivent ce numéro.'),
+    h('div', { class: 'boutons' },
+      h('button', { type: 'button', class: 'danger', onclick: async () => {
+        if (!confirm('Supprimer cette ligne ? Ses cadres restent, mais ne sont plus positionnés.')) return;
+        d.close();
+        await supprimer('lignes', l.id);
+        for (const p of E.preuves.filter((x) => x.ligne === l.id)) { p.ligne = null; await sauver('preuves', p, false); }
+        await recalculerTout(true);
+      } }, 'Supprimer la ligne'),
+      h('button', { type: 'button', onclick: () => d.close() }, 'Annuler'),
+      h('button', { class: 'primaire', type: 'submit' }, 'Enregistrer'))));
+  d.onclose = null;
+  d.showModal();
 }
 
 async function supprimerImage(im) {
   const ps = E.preuves.filter((p) => p.image === im.id);
   if (!confirm(`Retirer l'image « ${im.titre || im.fichier} »${ps.length ? ` et ses ${ps.length} cadre(s)` : ''} ? Le fichier reste dans images/.`)) return;
   for (const p of ps) await supprimer('preuves', p.id);
+  for (const l of E.lignes.filter((x) => x.image === im.id)) await supprimer('lignes', l.id);
   await supprimer('images', im.id);
   location.hash = '#/images';
-  rafraichirGit();
+  await recalculerTout(true);
 }
 
-// ---------- dialogue de preuve ----------
+window.addEventListener('keydown', (e) => {
+  if (ui.vue !== 'images' || ui.outil === 'cadre' || $('#dialogue').open || e.target.closest?.('input, textarea, select')) return;
+  if (e.key === 'Enter') { e.preventDefault(); terminerTrace(); }
+  else if (e.key === 'Escape') { ui.trace = []; rendre(); }
+  else if (e.key === 'Backspace') { e.preventDefault(); ui.trace.pop(); rendre(); }
+});
+
+// ---------- dialogue de cadre (preuve) ----------
 function editerPreuve(p, nouvelle = false) {
   return new Promise((fini) => {
     const d = $('#dialogue');
-    const choixSigne = h('select', { required: true },
-      h('option', { value: '' }, '— choisir —'),
-      rangees().map((r) => h('optgroup', { label: `Rangée ${r}` },
-        signesDe(r).filter((s) => s.type !== 'lacune').map((s) => h('option', { value: s.id, selected: s.id === p.signe }, nomSigne(s))),
-        h('option', { value: `nouveau:${r}` }, `+ nouveau signe en fin de rangée ${r}`))));
-    const lettre = traduireGrec(h('input', { class: 'grec', value: p.lettre || '', maxlength: 4, list: 'lettres-signe', placeholder: 'facultatif' }));
+    const im = image(p.image);
+    const lignesIm = E.lignes.filter((l) => l.image === p.image).sort((a, b) => a.rangee - b.rangee);
+    const choixLigne = h('select', {}, h('option', { value: '' }, '— hors ligne —'),
+      lignesIm.map((l) => h('option', { value: l.id, selected: l.id === p.ligne }, `R?${l.rangee}`)));
+    const choixSigne = h('select', { required: true });
+    const info = h('small', {});
+    const statut = h('select', {}, Object.entries(STATUTS).map(([kk, v]) => h('option', { value: kk }, v)));
+    const lettre = traduireGrec(h('input', { class: 'grec saisie-lettre', value: p.lettre || '', maxlength: 4, list: 'lettres-signe', placeholder: 'Ν', autocomplete: 'off' }));
     const liste = h('datalist', { id: 'lettres-signe' });
-    const majListe = () => {
+    const sens = h('select', {}, Object.entries(SENS).map(([kk, v]) => h('option', { value: kk, selected: p.sens === kk }, v)));
+    const qualite = h('input', { type: 'range', min: 0, max: 5, value: p.qualite ?? 3 });
+    const comm = h('textarea', { rows: 2, value: p.commentaire || '', placeholder: 'Ce que montre ce cadre (traits, ligatures, ombres d\'encre…)' });
+
+    const remplirSignes = (choisi) => {
+      const lg = E.lignes.find((l) => l.id === choixLigne.value);
+      choixSigne.replaceChildren(
+        h('option', { value: '' }, '— choisir —'),
+        ...rangees().map((r) => h('optgroup', { label: `Rangée ${r}` },
+          signesDe(r).filter((s) => s.type !== 'lacune').map((s) => h('option', { value: s.id, selected: s.id === choisi },
+            `${nomSigne(s)}${s.fin_mm != null ? ` · ${fr(s.fin_mm)} mm` : ''}`)),
+          h('option', { value: `nouveau:${r}`, selected: choisi === `nouveau:${r}` },
+            lg && lg.rangee === r ? `+ nouveau signe, placé d'après le cadre` : `+ nouveau signe en fin de rangée ${r}`))));
+      choixSigne.value = choisi || '';
+      majSigne();
+    };
+    const majSigne = () => {
       const s = signe(choixSigne.value);
       liste.replaceChildren(...(s?.alternatives || []).map((a) => h('option', { value: a.lettre })));
+      statut.value = s?.statut || 'pointee';
     };
-    choixSigne.addEventListener('change', majListe);
-    majListe();
-    const sens = h('select', {}, Object.entries(SENS).map(([k, v]) => h('option', { value: k, selected: p.sens === k }, v)));
-    const qualite = h('input', { type: 'range', min: 0, max: 5, value: p.qualite ?? 3 });
-    const comm = h('textarea', { rows: 3, value: p.commentaire || '', placeholder: 'Ce que montre ce cadre (traits, ligatures, ombres d\'encre…)' });
-    const fermer = (r) => { d.close(); fini(r); };
+    const proposer = () => {
+      const lg = E.lignes.find((l) => l.id === choixLigne.value);
+      const geo = lg ? geometrieCadre(E, p.image, lg.id, p.cadre) : null;
+      const m = geo ? signeCorrespondant(E, geo, p.image, p.id) : null;
+      if (!lg) info.textContent = 'Cadre hors ligne : sa position n\'est pas calculée.';
+      else if (!geo) info.textContent = 'Image sans échelle ou sans dimensions : position non calculée.';
+      else info.textContent = `≈ ${fr(geo.fin_mm)} mm de la fin de ligne · largeur ${fr(geo.largeur_mm)} mm · `
+        + (m ? `signe déjà placé à ${fr(m.ecart, 2)} mm d'écart` : 'aucun signe déjà placé à cette position');
+      if (nouvelle) remplirSignes(m ? m.signe.id : lg ? `nouveau:${lg.rangee}` : ui.signe || '');
+      else remplirSignes(p.signe);
+    };
+    choixLigne.addEventListener('change', proposer);
+    choixSigne.addEventListener('change', majSigne);
+    lettre.addEventListener('input', () => { if (lettre.value === '.') statut.value = 'trace'; });
+    proposer();
+
+    const fermer = (r) => { d.onclose = null; d.close(); fini(r); };
     d.replaceChildren(h('form', { method: 'dialog', onsubmit: async (e) => {
       e.preventDefault();
-      let sid = choixSigne.value;
+      const sid = choixSigne.value;
       if (!sid) return toast('Choisissez le signe concerné.', true);
+      let s;
       if (sid.startsWith('nouveau:')) {
         const r = parseInt(sid.split(':')[1], 10);
-        const s = nouveauSigne(r, ordreApres(r));
-        await sauver('signes', s);
-        sid = s.id;
+        s = nouveauSigne(r, ordreApres(r));
+      } else s = signe(sid);
+      const L = lettre.value.trim();
+      const lue = L && L !== '?' && L !== '.';
+      if (lue && sens.value !== 'contre' && !s.alternatives.some((a) => a.lettre === L)) {
+        s.alternatives.push({ lettre: L, argument: `Lu sur « ${im?.titre || im?.fichier || 'image'} ».`, auteur: E.auteur, date: maintenant(), ecartee: false, raison: '' });
       }
-      Object.assign(p, { signe: sid, sens: sens.value, lettre: lettre.value.trim(), qualite: +qualite.value, commentaire: comm.value.trim() });
+      s.statut = L === '.' ? 'trace' : statut.value;
+      Object.assign(p, { signe: s.id, ligne: choixLigne.value || null, sens: sens.value, lettre: lue ? L : '', qualite: +qualite.value, commentaire: comm.value.trim() });
       if (nouvelle) { p.auteur = E.auteur; p.date = maintenant(); }
-      ui.signe = sid; ui.preuve = p.id;
-      await sauver('preuves', p);
+      ui.signe = s.id; ui.preuve = p.id;
       fermer(p);
+      await sauver('signes', s, false);
+      await sauver('preuves', p, false);
+      await recalculerTout(true);
     } },
-      h('h2', {}, nouvelle ? 'Nouvelle preuve' : 'Modifier la preuve'),
+      h('h2', {}, nouvelle ? 'Nouveau cadre' : 'Modifier le cadre'),
+      h('div', { class: 'grille2' },
+        champ('Ligne', choixLigne),
+        champ('Lettre lue', lettre, '? = non lue · . = trace')), liste,
+      h('p', { class: 'info-position' }, info),
       champ('Signe', choixSigne),
       h('div', { class: 'grille2' },
-        champ('Sens', sens, 'pour / contre la lecture indiquée'),
-        champ('Lecture visée', lettre)), liste,
-      champ('Qualité de cette image pour ce signe', qualite, '0 = inutilisable, 5 = décisive'),
-      champ('Commentaire', comm),
+        champ('Statut (Leyde)', statut),
+        champ('Sens de la preuve', sens)),
+      h('details', {},
+        h('summary', {}, 'Qualité et commentaire'),
+        champ('Qualité de cette image pour ce signe', qualite, '0 = inutilisable, 5 = décisive'),
+        champ('Commentaire', comm)),
       h('div', { class: 'boutons' },
         nouvelle ? null : h('button', { type: 'button', class: 'danger', onclick: async () => {
           if (!confirm('Supprimer ce cadre ?')) return;
-          await supprimer('preuves', p.id); ui.preuve = null; rendre(); rafraichirGit(); fermer(null);
+          fermer(null);
+          await supprimer('preuves', p.id); ui.preuve = null;
+          await recalculerTout(true);
         } }, 'Supprimer'),
         h('button', { type: 'button', onclick: () => fermer(null) }, 'Annuler'),
-        h('button', { class: 'primaire', type: 'submit' }, 'Enregistrer'))));
+        h('button', { class: 'primaire', type: 'submit' }, 'Enregistrer (Entrée)'))));
     d.onclose = () => fini(null);
     d.showModal();
-    (p.signe ? lettre : choixSigne).focus();
+    lettre.focus();
   });
 }
 
@@ -721,7 +934,7 @@ window.addEventListener('hashchange', route);
   }
   const erreurs = Object.values(E).flat().filter((o) => o && o._erreur);
   if (erreurs.length) toast(`${erreurs.length} fichier(s) illisible(s) : ${erreurs.map((o) => o.id).join(', ')}`, true);
-  for (const c of ['images', 'signes', 'preuves', 'rangees', 'projet']) E[c] = (E[c] || []).filter((o) => !o._erreur);
+  for (const c of ['images', 'signes', 'preuves', 'rangees', 'projet', 'lignes']) E[c] = (E[c] || []).filter((o) => !o._erreur);
   route();
   rafraichirGit();
 })();

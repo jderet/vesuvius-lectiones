@@ -208,7 +208,7 @@ function ficheSigne(c, s) {
         h('strong', {}, `${ligne(s.rangee)}, ${lieu(c, s)}`),
         h('div', { class: 'ed-qui' }, [
           s.statut === 'trace' ? 'trace illisible' : ret ? `${c.STATUTS[s.statut]}` : 'sans lecture',
-          mesures, `${ps.length} preuve(s)`].filter(Boolean).join(' · ')))),
+          s.fin_mm != null ? `${fr(s.fin_mm)} mm de la fin de ligne` : '', mesures, `${ps.length} preuve(s)`].filter(Boolean).join(' · ')))),
     ret || possibles.length || ecartees.length ? h('ol', { class: 'ed-alts' },
       ret ? alt(ret, 'retenue') : null,
       possibles.map((a) => alt(a, 'possible')),

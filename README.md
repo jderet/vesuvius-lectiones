@@ -33,7 +33,13 @@ On peut aussi écrire `--port 9000`, ou fixer la variable `LECTIONES_PORT=9000`.
 
 - **Transcription** : une rangée par ligne, alignée sur la **fin de ligne** (connue). Chaque signe affiche sa position depuis la fin (`fin −1` = dernière lettre). Une lacune de longueur incertaine à droite donne une fourchette (`fin −3 à −6`). On ajoute les signes par la gauche, ou avant/après un signe depuis son panneau.
 - **Signe** : statut de Leyde (sûre / douteuse / trace), lectures possibles classées (la première non écartée est retenue), chacune avec son argument ; une lecture écartée garde sa raison. Saisie grecque directe ou par translittération (`q` = Θ, `c` = Ξ, `y` = Ψ, `w` = Ω, `j` = Ϲ).
-- **Images et preuves** : ajouter des images PNG/JPEG/WebP, renseigner leurs métadonnées (volume, résolution, surface, encre, aplanissement, tifxyz), puis **glisser sur l'image** pour cadrer un signe. Le cadre devient une preuve *pour*, *contre* ou *observation*, avec une note de qualité. Le panneau du signe montre toutes ses découpes, de la meilleure image à la moins bonne.
+- **Images et preuves** : ajouter des images PNG/JPEG/WebP et renseigner leurs métadonnées (volume, résolution, surface, encre, aplanissement, tifxyz). Ensuite, sur chaque image :
+  1. **Tracer l'échelle** : cliquer les deux bouts de la barre de 1 cm (longueur modifiable). Sans échelle, rien n'est positionné.
+  2. **Tracer une ligne** : cliquer le long du pied des lettres, de gauche à droite ; le **dernier point est la fin de ligne**. Entrée ou double-clic pour terminer, Retour arrière pour effacer un point, Échap pour annuler. On donne ensuite le numéro de rangée. Cliquer sur l'étiquette `R?n ‖` permet de renuméroter ou de supprimer la ligne.
+  3. **Cadrer une lettre** : glisser autour d'elle. Le cadre est rattaché à la ligne la plus proche et l'outil calcule sa distance à la fin de ligne, en mm. Il propose le signe déjà placé à la même distance (lu sur une autre image), sinon un nouveau signe. On tape la lettre (`?` = non lue, `.` = trace), on choisit le statut, puis Entrée.
+
+  La lettre tapée devient une lecture du signe ; si une autre image donnait une autre lettre, les deux deviennent des lectures concurrentes. La qualité et le commentaire du cadre restent modifiables (cliquer deux fois sur le cadre).
+- **Transcription automatique** : les signes cadrés se rangent d'eux-mêmes dans leur rangée, par distance à la fin de ligne (moyenne de leurs cadres). Les espaces vides deviennent des **lacunes automatiques** (marquées « auto »), entre deux signes et avant la fin de ligne : largeur de l'espace ÷ pas moyen d'une lettre (largeur moyenne + 20 %), avec une fourchette de ±20 %. Modifier une lacune automatique la fige ; une lacune automatique supprimée réapparaît au prochain calcul. Les signes ajoutés à la main dans la Transcription ne sont pas pris en compte dans ce calcul.
 - **Restitution par rangée** : sous le titre de chaque rangée, une restitution en Leyde (`[ ]` pour les lettres suppléées, bouton « point souscrit »), son statut (proposée, retenue, écartée) et sa justification.
 - **Édition** : le rendu final, construit à partir des données à chaque ouverture :
   - en-tête (titre, contributeurs, commit des données, bilan des signes) ;
@@ -50,13 +56,14 @@ On peut aussi écrire `--port 9000`, ou fixer la variable `LECTIONES_PORT=9000`.
 Un fichier JSON par objet, pour que Git fusionne facilement :
 
 ```
-data/images/<id>.json    métadonnées d'une image (le fichier est dans images/, via LFS)
+data/images/<id>.json    métadonnées, taille en pixels et échelle d'une image (fichier dans images/, via LFS)
 data/signes/<id>.json    signe ou lacune : rangée, ordre, statut, lectures, mesures
 data/preuves/<id>.json   cadre (fractions de l'image), signe, sens, lettre visée, qualité
 data/rangees/r-<n>.json  restitution d'une rangée, statut, justification
 data/projet/projet.json  titre, sigle et présentation de l'édition
+data/lignes/<id>.json    ligne tracée sur une image : rangée, points (le dernier = fin de ligne)
 ```
 
 L'historique d'un signe (panneau → « Historique Git ») vient de `git log` sur son fichier.
 
-Données de départ : l'image d'examen WL « zone entière » avec les sept signes mesurés (a–g) dans sa légende, sans lecture, et une lacune non estimée entre le dernier signe placé et la fin de chaque rangée.
+Données de départ : l'image d'examen WL « zone entière » avec les sept signes mesurés (a–g) dans sa légende, sans lecture, à rattacher aux lignes une fois celles-ci tracées.
