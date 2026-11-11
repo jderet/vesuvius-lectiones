@@ -16,6 +16,15 @@
       "ecartee": false,
       "raison": "",
       "avis": "probable"
+    },
+    {
+      "lettre": "Ο",
+      "argument": "",
+      "auteur": "jderet",
+      "date": "2026-11-11T12:56:58.037Z",
+      "ecartee": false,
+      "raison": "",
+      "avis": "probable"
     }
   ],
   "mesures": {
@@ -24,7 +33,7 @@
   },
   "notes": "",
   "modifie_par": "jderet",
-  "modifie_le": "2026-11-11T10:45:20.481Z",
+  "modifie_le": "2026-11-11T12:56:58.037Z",
   "fin_mm": 18.78,
   "largeur_cadre_mm": 2.74,
   "fin_provisoire": true

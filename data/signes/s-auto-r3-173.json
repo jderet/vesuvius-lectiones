@@ -8,10 +8,10 @@
     "min": 0,
     "max": 1,
     "largeur_mm": 3.9,
-    "note": "Estimée automatiquement entre deux signes cadrés : 3,9 mm ÷ pas moyen 3,22 mm ≈ 1,2 lettres (échelle provisoire). Modifier cette lacune la fige."
+    "note": "Estimée automatiquement entre deux signes cadrés : 3,9 mm ÷ pas moyen 3,24 mm ≈ 1,2 lettres (échelle provisoire). Modifier cette lacune la fige."
   },
   "cree_par": "jderet",
-  "cree_le": "2026-11-11T11:17:05.521Z",
+  "cree_le": "2026-11-11T19:39:21.479Z",
   "modifie_par": "jderet",
-  "modifie_le": "2026-11-11T11:52:58.253Z"
+  "modifie_le": "2026-11-11T19:39:39.065Z"
 }
