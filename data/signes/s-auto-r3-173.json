@@ -1,17 +1,17 @@
 {
   "id": "s-auto-r3-173",
   "type": "lacune",
-  "auto": false,
+  "auto": true,
   "rangee": 3,
   "ordre": -17.27,
   "lacune": {
-    "min": 0,
-    "max": 1,
+    "min": 1,
+    "max": 2,
     "largeur_mm": 3.9,
     "note": "Estimée automatiquement entre deux signes cadrés : 3,9 mm ÷ pas moyen 3,24 mm ≈ 1,2 lettres (échelle provisoire). Modifier cette lacune la fige."
   },
   "cree_par": "jderet",
-  "cree_le": "2026-11-11T19:39:21.479Z",
+  "cree_le": "2026-11-12T07:59:11.276Z",
   "modifie_par": "jderet",
-  "modifie_le": "2026-11-11T19:39:39.065Z"
+  "modifie_le": "2026-11-12T07:59:11.276Z"
 }

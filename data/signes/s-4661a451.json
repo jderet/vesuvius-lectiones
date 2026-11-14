@@ -2,15 +2,15 @@
   "id": "s-4661a451",
   "type": "signe",
   "rangee": 2,
-  "ordre": -21.7,
+  "ordre": -19.75,
   "cree_par": "jderet",
   "cree_le": "2026-11-11T09:22:06.792Z",
   "etiquette": "",
-  "statut": "trace",
+  "statut": "pointee",
   "alternatives": [
     {
       "lettre": "Ε",
-      "argument": "Lu sur « Site B, surface WL — zone entière, image d'examen ».",
+      "argument": "Lu sur « Site B, surface WL — zone entière, image d'examen ». Lu sur « image-1794645149188 ».",
       "auteur": "jderet",
       "date": "2026-11-11T09:22:06.793Z",
       "ecartee": false,
@@ -24,8 +24,8 @@
   },
   "notes": "",
   "modifie_par": "jderet",
-  "modifie_le": "2026-11-11T10:45:20.473Z",
-  "fin_mm": 21.7,
-  "largeur_cadre_mm": 2.16,
+  "modifie_le": "2026-11-14T08:37:18.595Z",
+  "fin_mm": 19.75,
+  "largeur_cadre_mm": 2.36,
   "fin_provisoire": true
 }

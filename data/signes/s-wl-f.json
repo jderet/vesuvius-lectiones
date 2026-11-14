@@ -2,13 +2,22 @@
   "id": "s-wl-f",
   "type": "signe",
   "rangee": 3,
-  "ordre": -20.62,
+  "ordre": -18.62,
   "etiquette": "",
-  "statut": "pointee",
+  "statut": "sure",
   "alternatives": [
     {
+      "lettre": "Μ",
+      "argument": "",
+      "auteur": "jderet",
+      "date": "2026-11-12T09:25:37.539Z",
+      "ecartee": false,
+      "raison": "",
+      "avis": "probable"
+    },
+    {
       "lettre": "Η",
-      "argument": "Lu sur « Site B, surface WL — zone entière, image d'examen ».",
+      "argument": "Lu sur « Site B, surface WL — zone entière, image d'examen ». Lu sur « image-1794645149188 ».",
       "auteur": "jderet",
       "date": "2026-11-11T11:01:18.003Z",
       "ecartee": false,
@@ -32,9 +41,9 @@
   "notes": "Mesures reprises de la légende de l'image d'examen WL (zone entière). Rangée = hypothèse R?3.",
   "cree_par": "import initial",
   "cree_le": "2026-11-11T10:00:00+01:00",
-  "fin_mm": 20.62,
-  "largeur_cadre_mm": 2.33,
+  "fin_mm": 18.62,
+  "largeur_cadre_mm": 2.4,
   "fin_provisoire": true,
   "modifie_par": "jderet",
-  "modifie_le": "2026-11-11T11:16:50.077Z"
+  "modifie_le": "2026-11-14T08:37:18.617Z"
 }

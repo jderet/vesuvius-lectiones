@@ -2,12 +2,21 @@
   "id": "s-697f8d45",
   "type": "signe",
   "rangee": 3,
-  "ordre": -23.01,
+  "ordre": -20.85,
   "cree_par": "jderet",
   "cree_le": "2026-11-11T09:13:08.664Z",
   "etiquette": "",
-  "statut": "trace",
+  "statut": "pointee",
   "alternatives": [
+    {
+      "lettre": "Ι",
+      "argument": "Lu sur « image-1794645149188 ».",
+      "auteur": "jderet",
+      "date": "2026-11-11T11:01:52.178Z",
+      "ecartee": false,
+      "raison": "",
+      "avis": "probable"
+    },
     {
       "lettre": "Τ",
       "argument": "Lu sur « Site B, surface WL — zone entière, image d'examen ».",
@@ -15,15 +24,6 @@
       "date": "2026-11-11T09:13:08.664Z",
       "ecartee": false,
       "raison": ""
-    },
-    {
-      "lettre": "Ι",
-      "argument": "",
-      "auteur": "jderet",
-      "date": "2026-11-11T11:01:52.178Z",
-      "ecartee": false,
-      "raison": "",
-      "avis": "possible"
     }
   ],
   "mesures": {
@@ -32,8 +32,8 @@
   },
   "notes": "",
   "modifie_par": "jderet",
-  "modifie_le": "2026-11-11T19:55:09.891Z",
-  "fin_mm": 23.01,
-  "largeur_cadre_mm": 1.98,
+  "modifie_le": "2026-11-14T08:37:18.613Z",
+  "fin_mm": 20.85,
+  "largeur_cadre_mm": 1.7,
   "fin_provisoire": true
 }
