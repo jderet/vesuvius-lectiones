@@ -2,11 +2,11 @@
   "id": "s-94be942b",
   "type": "signe",
   "rangee": 3,
-  "ordre": -5.04,
+  "ordre": -4.3,
   "cree_par": "jderet",
   "cree_le": "2026-11-11T08:59:12.927Z",
   "etiquette": "",
-  "statut": "pointee",
+  "statut": "sure",
   "alternatives": [
     {
       "lettre": "Ν",
@@ -23,8 +23,8 @@
   },
   "notes": "",
   "modifie_par": "jderet",
-  "modifie_le": "2026-11-11T11:16:50.063Z",
-  "fin_mm": 5.04,
-  "largeur_cadre_mm": 2.71,
+  "modifie_le": "2026-11-14T09:19:49.513Z",
+  "fin_mm": 4.3,
+  "largeur_cadre_mm": 2.5,
   "fin_provisoire": true
 }

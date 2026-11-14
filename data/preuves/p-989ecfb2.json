@@ -1,0 +1,20 @@
+{
+  "id": "p-989ecfb2",
+  "image": "i-5e469f57",
+  "cadre": {
+    "x": 0.57267,
+    "y": 0.50967,
+    "l": 0.04423,
+    "h": 0.07168
+  },
+  "ligne": "l-e606090f",
+  "signe": "s-94be942b",
+  "sens": "contre",
+  "lettre": "Π",
+  "qualite": 3,
+  "commentaire": "",
+  "auteur": "jderet",
+  "date": "2026-11-14T09:19:49.482Z",
+  "modifie_par": "jderet",
+  "modifie_le": "2026-11-14T09:19:49.500Z"
+}

@@ -7,14 +7,24 @@
   "cree_le": "2026-11-11T10:45:20.435Z",
   "etiquette": "",
   "statut": "trace",
-  "alternatives": [],
+  "alternatives": [
+    {
+      "lettre": "Φ",
+      "argument": "",
+      "auteur": "jderet",
+      "date": "2026-11-14T15:20:19.188Z",
+      "ecartee": false,
+      "raison": "",
+      "avis": "possible"
+    }
+  ],
   "mesures": {
     "hauteur_mm": null,
     "largeur_mm": null
   },
   "notes": "",
   "modifie_par": "jderet",
-  "modifie_le": "2026-11-14T08:52:04.552Z",
+  "modifie_le": "2026-11-14T15:20:19.188Z",
   "fin_mm": 13.15,
   "largeur_cadre_mm": 2.12,
   "fin_provisoire": true

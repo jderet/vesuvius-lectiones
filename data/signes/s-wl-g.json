@@ -12,7 +12,17 @@
       "auteur": "jderet",
       "date": "2026-11-11T09:01:13.636Z",
       "ecartee": false,
-      "raison": ""
+      "raison": "",
+      "avis": "probable"
+    },
+    {
+      "lettre": "Π",
+      "argument": "",
+      "auteur": "jderet",
+      "date": "2026-11-14T15:19:55.421Z",
+      "ecartee": false,
+      "raison": "",
+      "avis": "possible"
     }
   ],
   "mesures": {
@@ -23,7 +33,7 @@
   "cree_par": "import initial",
   "cree_le": "2026-11-11T10:00:00+01:00",
   "modifie_par": "jderet",
-  "modifie_le": "2026-11-14T08:55:09.028Z",
+  "modifie_le": "2026-11-14T15:20:00.082Z",
   "fin_mm": 22.15,
   "largeur_cadre_mm": 2.96,
   "fin_provisoire": true
