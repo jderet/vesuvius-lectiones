@@ -2,15 +2,15 @@
   "id": "s-a5971270",
   "type": "signe",
   "rangee": 3,
-  "ordre": -24.88,
+  "ordre": -24.22,
   "cree_par": "jderet",
   "cree_le": "2026-11-11T11:17:05.497Z",
   "etiquette": "",
-  "statut": "trace",
+  "statut": "pointee",
   "alternatives": [
     {
       "lettre": "Τ",
-      "argument": "",
+      "argument": "Lu sur « image-1794645149188 ».",
       "auteur": "jderet",
       "date": "2026-11-11T19:54:01.758Z",
       "ecartee": false,
@@ -19,7 +19,7 @@
     },
     {
       "lettre": "Γ",
-      "argument": "",
+      "argument": "Lu sur « image-1794645149188 ».",
       "auteur": "jderet",
       "date": "2026-11-11T19:54:01.758Z",
       "ecartee": false,
@@ -28,7 +28,7 @@
     },
     {
       "lettre": "Π",
-      "argument": "",
+      "argument": "Lu sur « image-1794645149188 ».",
       "auteur": "jderet",
       "date": "2026-11-11T19:54:01.758Z",
       "ecartee": false,
@@ -37,7 +37,7 @@
     },
     {
       "lettre": "Ξ",
-      "argument": "",
+      "argument": "Lu sur « image-1794645149188 ».",
       "auteur": "jderet",
       "date": "2026-11-11T19:54:01.758Z",
       "ecartee": false,
@@ -51,8 +51,8 @@
   },
   "notes": "",
   "modifie_par": "jderet",
-  "modifie_le": "2026-11-11T19:54:01.758Z",
-  "fin_mm": 24.88,
-  "largeur_cadre_mm": 2,
+  "modifie_le": "2026-11-14T09:03:01.636Z",
+  "fin_mm": 24.22,
+  "largeur_cadre_mm": 2.13,
   "fin_provisoire": true
 }

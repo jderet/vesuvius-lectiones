@@ -2,7 +2,7 @@
   "id": "s-4661a451",
   "type": "signe",
   "rangee": 2,
-  "ordre": -19.75,
+  "ordre": -19.23,
   "cree_par": "jderet",
   "cree_le": "2026-11-11T09:22:06.792Z",
   "etiquette": "",
@@ -24,8 +24,8 @@
   },
   "notes": "",
   "modifie_par": "jderet",
-  "modifie_le": "2026-11-14T08:37:18.595Z",
-  "fin_mm": 19.75,
-  "largeur_cadre_mm": 2.36,
+  "modifie_le": "2026-11-14T09:03:01.620Z",
+  "fin_mm": 19.23,
+  "largeur_cadre_mm": 2.28,
   "fin_provisoire": true
 }

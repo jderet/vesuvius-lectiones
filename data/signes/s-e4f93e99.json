@@ -2,11 +2,11 @@
   "id": "s-e4f93e99",
   "type": "signe",
   "rangee": 4,
-  "ordre": -8.67,
+  "ordre": -8.52,
   "cree_par": "jderet",
   "cree_le": "2026-11-11T10:42:55.608Z",
   "etiquette": "",
-  "statut": "trace",
+  "statut": "pointee",
   "alternatives": [
     {
       "lettre": "Γ",
@@ -52,6 +52,15 @@
       "ecartee": false,
       "raison": "",
       "avis": "probable"
+    },
+    {
+      "lettre": "Ι",
+      "argument": "Lu sur « image-1794645149188 ».",
+      "auteur": "jderet",
+      "date": "2026-11-14T08:53:05.094Z",
+      "ecartee": false,
+      "raison": "",
+      "avis": "probable"
     }
   ],
   "mesures": {
@@ -60,8 +69,8 @@
   },
   "notes": "",
   "modifie_par": "jderet",
-  "modifie_le": "2026-11-11T20:06:39.877Z",
-  "fin_mm": 8.67,
-  "largeur_cadre_mm": 2.08,
+  "modifie_le": "2026-11-14T09:03:01.645Z",
+  "fin_mm": 8.52,
+  "largeur_cadre_mm": 1.9,
   "fin_provisoire": true
 }

@@ -2,7 +2,7 @@
   "id": "s-f3c3329d",
   "type": "signe",
   "rangee": 4,
-  "ordre": -5.2,
+  "ordre": -5.37,
   "cree_par": "jderet",
   "cree_le": "2026-11-11T10:35:52.282Z",
   "etiquette": "",
@@ -15,7 +15,7 @@
       "date": "2026-11-11T10:35:52.283Z",
       "ecartee": false,
       "raison": "",
-      "avis": "probable"
+      "avis": "possible"
     },
     {
       "lettre": "Φ",
@@ -24,7 +24,7 @@
       "date": "2026-11-12T05:32:07.053Z",
       "ecartee": false,
       "raison": "",
-      "avis": "probable"
+      "avis": "possible"
     }
   ],
   "mesures": {
@@ -33,8 +33,8 @@
   },
   "notes": "",
   "modifie_par": "jderet",
-  "modifie_le": "2026-11-12T05:32:07.053Z",
-  "fin_mm": 5.2,
-  "largeur_cadre_mm": 1.96,
+  "modifie_le": "2026-11-14T09:03:01.651Z",
+  "fin_mm": 5.37,
+  "largeur_cadre_mm": 2.29,
   "fin_provisoire": true
 }

@@ -3,7 +3,7 @@
   "type": "signe",
   "rangee": 4,
   "ordre": -22.15,
-  "etiquette": "g",
+  "etiquette": "",
   "statut": "sure",
   "alternatives": [
     {
@@ -23,7 +23,7 @@
   "cree_par": "import initial",
   "cree_le": "2026-11-11T10:00:00+01:00",
   "modifie_par": "jderet",
-  "modifie_le": "2026-11-11T11:13:56.014Z",
+  "modifie_le": "2026-11-14T08:55:09.028Z",
   "fin_mm": 22.15,
   "largeur_cadre_mm": 2.96,
   "fin_provisoire": true

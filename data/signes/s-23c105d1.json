@@ -1,0 +1,40 @@
+{
+  "id": "s-23c105d1",
+  "type": "signe",
+  "rangee": 4,
+  "ordre": -25.04,
+  "cree_par": "jderet",
+  "cree_le": "2026-11-14T08:49:16.495Z",
+  "etiquette": "",
+  "statut": "pointee",
+  "alternatives": [
+    {
+      "lettre": "Α",
+      "argument": "Lu sur « image-1794645149188 ».",
+      "auteur": "jderet",
+      "date": "2026-11-14T08:49:16.496Z",
+      "ecartee": false,
+      "raison": "",
+      "avis": "probable"
+    },
+    {
+      "lettre": "Λ",
+      "argument": "Lu sur « image-1794645149188 ».",
+      "auteur": "jderet",
+      "date": "2026-11-14T08:49:16.496Z",
+      "ecartee": false,
+      "raison": "",
+      "avis": "probable"
+    }
+  ],
+  "mesures": {
+    "hauteur_mm": null,
+    "largeur_mm": null
+  },
+  "notes": "",
+  "modifie_par": "jderet",
+  "modifie_le": "2026-11-14T09:03:01.656Z",
+  "fin_mm": 25.04,
+  "largeur_cadre_mm": 2.13,
+  "fin_provisoire": true
+}

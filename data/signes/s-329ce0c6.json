@@ -2,19 +2,20 @@
   "id": "s-329ce0c6",
   "type": "signe",
   "rangee": 4,
-  "ordre": -16.37,
+  "ordre": -14.67,
   "cree_par": "jderet",
   "cree_le": "2026-11-11T09:00:34.756Z",
   "etiquette": "",
-  "statut": "pointee",
+  "statut": "sure",
   "alternatives": [
     {
       "lettre": "Ν",
-      "argument": "Lu sur « Site B, surface WL — zone entière, image d'examen ».",
+      "argument": "Lu sur « Site B, surface WL — zone entière, image d'examen ». Lu sur « image-1794645149188 ».",
       "auteur": "jderet",
       "date": "2026-11-11T09:00:34.756Z",
       "ecartee": false,
-      "raison": ""
+      "raison": "",
+      "avis": "probable"
     }
   ],
   "mesures": {
@@ -23,8 +24,8 @@
   },
   "notes": "",
   "modifie_par": "jderet",
-  "modifie_le": "2026-11-11T11:13:55.989Z",
-  "fin_mm": 16.37,
-  "largeur_cadre_mm": 3.66,
+  "modifie_le": "2026-11-14T09:03:01.614Z",
+  "fin_mm": 14.67,
+  "largeur_cadre_mm": 3.17,
   "fin_provisoire": true
 }

@@ -2,21 +2,12 @@
   "id": "s-63721daa",
   "type": "signe",
   "rangee": 4,
-  "ordre": -22.87,
+  "ordre": -22.18,
   "cree_par": "jderet",
   "cree_le": "2026-11-11T11:06:29.292Z",
   "etiquette": "",
   "statut": "sure",
   "alternatives": [
-    {
-      "lettre": "Λ",
-      "argument": "Lu sur « image-1794393024003 ».",
-      "auteur": "jderet",
-      "date": "2026-11-11T11:06:29.292Z",
-      "ecartee": false,
-      "raison": "",
-      "avis": "probable"
-    },
     {
       "lettre": "Α",
       "argument": "Lu sur « image-1794393024003 ». Lu sur « image-1794645149188 ».",
@@ -25,15 +16,6 @@
       "ecartee": false,
       "raison": "",
       "avis": "probable"
-    },
-    {
-      "lettre": "Ν",
-      "argument": "",
-      "auteur": "jderet",
-      "date": "2026-11-11T11:13:32.700Z",
-      "ecartee": false,
-      "raison": "",
-      "avis": "possible"
     }
   ],
   "mesures": {
@@ -42,8 +24,8 @@
   },
   "notes": "",
   "modifie_par": "jderet",
-  "modifie_le": "2026-11-14T08:37:18.608Z",
-  "fin_mm": 22.87,
-  "largeur_cadre_mm": 2.47,
+  "modifie_le": "2026-11-14T09:03:01.628Z",
+  "fin_mm": 22.18,
+  "largeur_cadre_mm": 2.4,
   "fin_provisoire": true
 }

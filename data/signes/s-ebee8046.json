@@ -2,7 +2,7 @@
   "id": "s-ebee8046",
   "type": "signe",
   "rangee": 3,
-  "ordre": -14.01,
+  "ordre": -13.33,
   "cree_par": "jderet",
   "cree_le": "2026-11-11T09:00:18.077Z",
   "etiquette": "",
@@ -16,6 +16,15 @@
       "ecartee": false,
       "raison": "",
       "avis": "probable"
+    },
+    {
+      "lettre": "Μ",
+      "argument": "Lu sur « image-1794645149188 ».",
+      "auteur": "jderet",
+      "date": "2026-11-14T08:57:03.728Z",
+      "ecartee": false,
+      "raison": "",
+      "avis": "probable"
     }
   ],
   "mesures": {
@@ -24,8 +33,8 @@
   },
   "notes": "",
   "modifie_par": "jderet",
-  "modifie_le": "2026-11-11T11:16:50.070Z",
-  "fin_mm": 14.01,
-  "largeur_cadre_mm": 2.6,
+  "modifie_le": "2026-11-14T09:03:01.648Z",
+  "fin_mm": 13.33,
+  "largeur_cadre_mm": 2.85,
   "fin_provisoire": true
 }
