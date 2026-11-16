@@ -1,0 +1,28 @@
+{
+  "id": "s-797bd0cb",
+  "type": "signe",
+  "rangee": 3,
+  "ordre": -1.88,
+  "cree_par": "jderet",
+  "cree_le": "2026-11-14T20:32:31.151Z",
+  "etiquette": "",
+  "statut": "sure",
+  "alternatives": [
+    {
+      "lettre": "Α",
+      "argument": "Lu sur « image-1794688116706 ».",
+      "auteur": "jderet",
+      "date": "2026-11-14T20:32:31.151Z",
+      "ecartee": false,
+      "raison": "",
+      "avis": "probable"
+    }
+  ],
+  "mesures": {
+    "hauteur_mm": null,
+    "largeur_mm": null
+  },
+  "notes": "",
+  "modifie_par": "jderet",
+  "modifie_le": "2026-11-14T20:33:21.827Z"
+}

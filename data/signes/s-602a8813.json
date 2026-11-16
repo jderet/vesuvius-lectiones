@@ -2,7 +2,7 @@
   "id": "s-602a8813",
   "type": "signe",
   "rangee": 4,
-  "ordre": -2.17,
+  "ordre": -2.18,
   "cree_par": "jderet",
   "cree_le": "2026-11-11T09:00:54.322Z",
   "etiquette": "",
@@ -32,8 +32,8 @@
   },
   "notes": "",
   "modifie_par": "jderet",
-  "modifie_le": "2026-11-14T15:18:27.328Z",
-  "fin_mm": 2.17,
-  "largeur_cadre_mm": 3.26,
+  "modifie_le": "2026-11-14T20:32:07.947Z",
+  "fin_mm": 2.18,
+  "largeur_cadre_mm": 3.28,
   "fin_provisoire": true
 }

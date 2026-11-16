@@ -2,7 +2,7 @@
   "id": "s-697f8d45",
   "type": "signe",
   "rangee": 3,
-  "ordre": -20.3,
+  "ordre": -20.44,
   "cree_par": "jderet",
   "cree_le": "2026-11-11T09:13:08.664Z",
   "etiquette": "",
@@ -32,8 +32,8 @@
   },
   "notes": "",
   "modifie_par": "jderet",
-  "modifie_le": "2026-11-14T09:03:01.632Z",
-  "fin_mm": 20.3,
-  "largeur_cadre_mm": 1.66,
+  "modifie_le": "2026-11-14T20:32:07.956Z",
+  "fin_mm": 20.44,
+  "largeur_cadre_mm": 1.67,
   "fin_provisoire": true
 }

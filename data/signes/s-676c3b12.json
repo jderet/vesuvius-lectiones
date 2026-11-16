@@ -9,19 +9,19 @@
   "statut": "trace",
   "alternatives": [
     {
-      "lettre": "Β",
-      "argument": "Lu sur « Site B, surface WL — zone entière, image d'examen ». Lu sur « image-1794393024003 ».",
+      "lettre": "Ι",
+      "argument": "",
       "auteur": "jderet",
-      "date": "2026-11-11T08:59:41.799Z",
+      "date": "2026-11-14T08:55:42.279Z",
       "ecartee": false,
       "raison": "",
       "avis": "probable"
     },
     {
-      "lettre": "Ι",
-      "argument": "",
+      "lettre": "Β",
+      "argument": "Lu sur « Site B, surface WL — zone entière, image d'examen ». Lu sur « image-1794393024003 ».",
       "auteur": "jderet",
-      "date": "2026-11-14T08:55:42.279Z",
+      "date": "2026-11-11T08:59:41.799Z",
       "ecartee": false,
       "raison": "",
       "avis": "possible"
@@ -33,7 +33,7 @@
   },
   "notes": "",
   "modifie_par": "jderet",
-  "modifie_le": "2026-11-14T08:55:42.279Z",
+  "modifie_le": "2026-11-15T09:34:27.224Z",
   "fin_mm": 10.75,
   "largeur_cadre_mm": 2.02,
   "fin_provisoire": true

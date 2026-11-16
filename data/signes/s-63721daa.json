@@ -2,7 +2,7 @@
   "id": "s-63721daa",
   "type": "signe",
   "rangee": 4,
-  "ordre": -22.18,
+  "ordre": -22.35,
   "cree_par": "jderet",
   "cree_le": "2026-11-11T11:06:29.292Z",
   "etiquette": "",
@@ -24,8 +24,8 @@
   },
   "notes": "",
   "modifie_par": "jderet",
-  "modifie_le": "2026-11-14T09:03:01.628Z",
-  "fin_mm": 22.18,
-  "largeur_cadre_mm": 2.4,
+  "modifie_le": "2026-11-14T20:32:07.951Z",
+  "fin_mm": 22.35,
+  "largeur_cadre_mm": 2.42,
   "fin_provisoire": true
 }

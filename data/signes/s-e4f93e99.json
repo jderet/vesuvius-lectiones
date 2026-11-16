@@ -2,44 +2,17 @@
   "id": "s-e4f93e99",
   "type": "signe",
   "rangee": 4,
-  "ordre": -8.52,
+  "ordre": -8.56,
   "cree_par": "jderet",
   "cree_le": "2026-11-11T10:42:55.608Z",
   "etiquette": "",
   "statut": "pointee",
   "alternatives": [
     {
-      "lettre": "Γ",
-      "argument": "Lu sur « image-1794393024003 ».",
+      "lettre": "Ι",
+      "argument": "Lu sur « image-1794645149188 ».",
       "auteur": "jderet",
-      "date": "2026-11-11T10:42:55.609Z",
-      "ecartee": false,
-      "raison": "",
-      "avis": "probable"
-    },
-    {
-      "lettre": "Τ",
-      "argument": "Lu sur « image-1794393024003 ».",
-      "auteur": "jderet",
-      "date": "2026-11-11T10:42:55.609Z",
-      "ecartee": false,
-      "raison": "",
-      "avis": "probable"
-    },
-    {
-      "lettre": "Π",
-      "argument": "Lu sur « image-1794393024003 ».",
-      "auteur": "jderet",
-      "date": "2026-11-11T10:42:55.609Z",
-      "ecartee": false,
-      "raison": "",
-      "avis": "probable"
-    },
-    {
-      "lettre": "Ρ",
-      "argument": "Lu sur « image-1794393024003 ».",
-      "auteur": "jderet",
-      "date": "2026-11-11T10:42:55.609Z",
+      "date": "2026-11-14T08:53:05.094Z",
       "ecartee": false,
       "raison": "",
       "avis": "probable"
@@ -51,16 +24,52 @@
       "date": "2026-11-11T10:42:55.609Z",
       "ecartee": false,
       "raison": "",
-      "avis": "probable"
+      "avis": "possible"
     },
     {
-      "lettre": "Ι",
-      "argument": "Lu sur « image-1794645149188 ».",
+      "lettre": "Ρ",
+      "argument": "Lu sur « image-1794393024003 ».",
       "auteur": "jderet",
-      "date": "2026-11-14T08:53:05.094Z",
+      "date": "2026-11-11T10:42:55.609Z",
       "ecartee": false,
       "raison": "",
-      "avis": "probable"
+      "avis": "possible"
+    },
+    {
+      "lettre": "Τ",
+      "argument": "Lu sur « image-1794393024003 ».",
+      "auteur": "jderet",
+      "date": "2026-11-11T10:42:55.609Z",
+      "ecartee": false,
+      "raison": "",
+      "avis": "possible"
+    },
+    {
+      "lettre": "Π",
+      "argument": "Lu sur « image-1794393024003 ».",
+      "auteur": "jderet",
+      "date": "2026-11-11T10:42:55.609Z",
+      "ecartee": false,
+      "raison": "",
+      "avis": "possible"
+    },
+    {
+      "lettre": "Γ",
+      "argument": "Lu sur « image-1794393024003 ».",
+      "auteur": "jderet",
+      "date": "2026-11-11T10:42:55.609Z",
+      "ecartee": false,
+      "raison": "",
+      "avis": "possible"
+    },
+    {
+      "lettre": "Λ",
+      "argument": "",
+      "auteur": "jderet",
+      "date": "2026-11-14T15:51:10.239Z",
+      "ecartee": false,
+      "raison": "",
+      "avis": "possible"
     }
   ],
   "mesures": {
@@ -69,8 +78,8 @@
   },
   "notes": "",
   "modifie_par": "jderet",
-  "modifie_le": "2026-11-14T09:03:01.645Z",
-  "fin_mm": 8.52,
-  "largeur_cadre_mm": 1.9,
+  "modifie_le": "2026-11-16T06:49:12.652Z",
+  "fin_mm": 8.56,
+  "largeur_cadre_mm": 1.91,
   "fin_provisoire": true
 }

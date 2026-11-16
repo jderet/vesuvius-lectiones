@@ -2,21 +2,12 @@
   "id": "s-b7e4f906",
   "type": "signe",
   "rangee": 3,
-  "ordre": -7.42,
+  "ordre": -7.47,
   "cree_par": "jderet",
   "cree_le": "2026-11-11T09:10:37.856Z",
   "etiquette": "",
   "statut": "trace",
   "alternatives": [
-    {
-      "lettre": "Ν",
-      "argument": "Lu sur « image-1794645149188 ».",
-      "auteur": "jderet",
-      "date": "2026-11-14T08:55:02.211Z",
-      "ecartee": false,
-      "raison": "",
-      "avis": "probable"
-    },
     {
       "lettre": "Κ",
       "argument": "Lu sur « Site B, surface WL — zone entière, image d'examen ».",
@@ -24,16 +15,7 @@
       "date": "2026-11-11T09:21:22.726Z",
       "ecartee": false,
       "raison": "",
-      "avis": "possible"
-    },
-    {
-      "lettre": "Α",
-      "argument": "Lu sur « Site B, surface WL — zone entière, image d'examen ».",
-      "auteur": "jderet",
-      "date": "2026-11-11T09:10:37.856Z",
-      "ecartee": false,
-      "raison": "",
-      "avis": "possible"
+      "avis": "probable"
     }
   ],
   "mesures": {
@@ -42,8 +24,8 @@
   },
   "notes": "",
   "modifie_par": "jderet",
-  "modifie_le": "2026-11-14T09:03:01.639Z",
-  "fin_mm": 7.42,
-  "largeur_cadre_mm": 3.28,
+  "modifie_le": "2026-11-15T09:34:18.881Z",
+  "fin_mm": 7.47,
+  "largeur_cadre_mm": 3.3,
   "fin_provisoire": true
 }

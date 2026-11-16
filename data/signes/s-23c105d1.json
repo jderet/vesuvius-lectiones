@@ -2,7 +2,7 @@
   "id": "s-23c105d1",
   "type": "signe",
   "rangee": 4,
-  "ordre": -25.04,
+  "ordre": -25.42,
   "cree_par": "jderet",
   "cree_le": "2026-11-14T08:49:16.495Z",
   "etiquette": "",
@@ -33,8 +33,8 @@
   },
   "notes": "",
   "modifie_par": "jderet",
-  "modifie_le": "2026-11-14T09:03:01.656Z",
-  "fin_mm": 25.04,
-  "largeur_cadre_mm": 2.13,
+  "modifie_le": "2026-11-14T20:32:07.926Z",
+  "fin_mm": 25.42,
+  "largeur_cadre_mm": 2.16,
   "fin_provisoire": true
 }

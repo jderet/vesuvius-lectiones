@@ -24,8 +24,14 @@
   },
   "notes": "",
   "modifie_par": "jderet",
-  "modifie_le": "2026-11-14T15:20:19.188Z",
+  "modifie_le": "2026-11-16T06:54:22.447Z",
   "fin_mm": 13.15,
   "largeur_cadre_mm": 2.12,
-  "fin_provisoire": true
+  "fin_provisoire": true,
+  "fusion": {
+    "lettres": "Ν",
+    "note": "",
+    "auteur": "jderet",
+    "date": "2026-11-16T06:54:11.942Z"
+  }
 }

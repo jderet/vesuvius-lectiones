@@ -1,0 +1,40 @@
+{
+  "id": "s-bf39eb7d",
+  "type": "signe",
+  "rangee": 4,
+  "ordre": -17.43,
+  "cree_par": "jderet",
+  "cree_le": "2026-11-16T06:48:04.468Z",
+  "etiquette": "",
+  "statut": "pointee",
+  "alternatives": [
+    {
+      "lettre": "Ο",
+      "argument": "Lu sur « WhatsApp Image 2026-11-15 at 22.34.24 ».",
+      "auteur": "jderet",
+      "date": "2026-11-16T06:48:04.468Z",
+      "ecartee": false,
+      "raison": "",
+      "avis": "probable"
+    },
+    {
+      "lettre": "Ρ",
+      "argument": "Proposé d'après « WhatsApp Image 2026-11-15 at 22.34.24 ».",
+      "auteur": "jderet",
+      "date": "2026-11-16T06:48:04.468Z",
+      "ecartee": false,
+      "raison": "",
+      "avis": "possible"
+    }
+  ],
+  "mesures": {
+    "hauteur_mm": null,
+    "largeur_mm": null
+  },
+  "notes": "",
+  "modifie_par": "jderet",
+  "modifie_le": "2026-11-16T06:48:04.499Z",
+  "fin_mm": 17.43,
+  "largeur_cadre_mm": 1.58,
+  "fin_provisoire": true
+}

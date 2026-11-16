@@ -2,12 +2,75 @@
   "id": "s-ebee8046",
   "type": "signe",
   "rangee": 3,
-  "ordre": -13.33,
+  "ordre": -13.5,
   "cree_par": "jderet",
   "cree_le": "2026-11-11T09:00:18.077Z",
   "etiquette": "",
   "statut": "pointee",
   "alternatives": [
+    {
+      "lettre": "ΧΟ",
+      "argument": "Lu sur « WhatsApp Image 2026-11-15 at 22.34.24 ».",
+      "auteur": "jderet",
+      "date": "2026-11-16T06:46:38.572Z",
+      "ecartee": false,
+      "raison": "",
+      "avis": "probable"
+    },
+    {
+      "lettre": "ΧΕ",
+      "argument": "Lu sur « WhatsApp Image 2026-11-15 at 22.34.24 ».",
+      "auteur": "jderet",
+      "date": "2026-11-16T06:46:38.572Z",
+      "ecartee": false,
+      "raison": "",
+      "avis": "probable"
+    },
+    {
+      "lettre": "ΦΕ",
+      "argument": "Lu sur « WhatsApp Image 2026-11-15 at 22.34.24 ».",
+      "auteur": "jderet",
+      "date": "2026-11-16T06:46:38.572Z",
+      "ecartee": false,
+      "raison": "",
+      "avis": "probable"
+    },
+    {
+      "lettre": "ΦΟ",
+      "argument": "Lu sur « WhatsApp Image 2026-11-15 at 22.34.24 ».",
+      "auteur": "jderet",
+      "date": "2026-11-16T06:46:38.572Z",
+      "ecartee": false,
+      "raison": "",
+      "avis": "probable"
+    },
+    {
+      "lettre": "ΤΟ",
+      "argument": "Lu sur « WhatsApp Image 2026-11-15 at 22.34.24 ».",
+      "auteur": "jderet",
+      "date": "2026-11-16T06:46:38.572Z",
+      "ecartee": false,
+      "raison": "",
+      "avis": "probable"
+    },
+    {
+      "lettre": "ΤΕ",
+      "argument": "Lu sur « WhatsApp Image 2026-11-15 at 22.34.24 ».",
+      "auteur": "jderet",
+      "date": "2026-11-16T06:46:38.572Z",
+      "ecartee": false,
+      "raison": "",
+      "avis": "probable"
+    },
+    {
+      "lettre": "Δ",
+      "argument": "",
+      "auteur": "jderet",
+      "date": "2026-11-15T09:34:48.126Z",
+      "ecartee": false,
+      "raison": "",
+      "avis": "possible"
+    },
     {
       "lettre": "Α",
       "argument": "Lu sur « Site B, surface WL — zone entière, image d'examen ». Lu sur « image-1794389249347 ». Lu sur « image-1794393024003 ».",
@@ -15,16 +78,7 @@
       "date": "2026-11-11T09:00:18.078Z",
       "ecartee": false,
       "raison": "",
-      "avis": "probable"
-    },
-    {
-      "lettre": "Μ",
-      "argument": "Lu sur « image-1794645149188 ».",
-      "auteur": "jderet",
-      "date": "2026-11-14T08:57:03.728Z",
-      "ecartee": false,
-      "raison": "",
-      "avis": "probable"
+      "avis": "possible"
     }
   ],
   "mesures": {
@@ -33,8 +87,8 @@
   },
   "notes": "",
   "modifie_par": "jderet",
-  "modifie_le": "2026-11-14T09:03:01.648Z",
-  "fin_mm": 13.33,
-  "largeur_cadre_mm": 2.85,
+  "modifie_le": "2026-11-16T06:46:44.071Z",
+  "fin_mm": 13.5,
+  "largeur_cadre_mm": 2.99,
   "fin_provisoire": true
 }
