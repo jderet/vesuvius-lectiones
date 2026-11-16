@@ -2,7 +2,7 @@
 
 import { vueEdition } from './edition.js';
 import { vueOpus } from './opus.js';
-import { dims, echelleImage, estFermee, fr, geometrieCadre, geometriePreuve, ligneProche, pointFin, positionSurLigne, pxParMm, recalculer, signeCorrespondant } from './geometrie.js';
+import { dims, echelleImage, estFermee, fr, geometrieCadre, geometriePreuve, ligneProche, pasLettre, pointFin, positionSurLigne, pxParMm, recalculer, signeCorrespondant } from './geometrie.js';
 
 const TRANSLIT = { a: 'Α', b: 'Β', g: 'Γ', d: 'Δ', e: 'Ε', z: 'Ζ', h: 'Η', q: 'Θ', i: 'Ι', k: 'Κ', l: 'Λ', m: 'Μ', n: 'Ν', c: 'Ξ', o: 'Ο', p: 'Π', r: 'Ρ', s: 'Σ', j: 'Ϲ', t: 'Τ', u: 'Υ', f: 'Φ', x: 'Χ', y: 'Ψ', w: 'Ω' };
 const PALETTE = 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣϹΤΥΦΧΨΩ';
@@ -89,8 +89,11 @@ function traduireGrec(input) {
 // ---------- données dérivées ----------
 const signe = (id) => E.signes.find((s) => s.id === id);
 const image = (id) => E.images.find((i) => i.id === id);
-const rangees = () => [...new Set([1, 2, 3, 4, ...E.signes.map((s) => s.rangee)])].sort((a, b) => a - b);
-const signesDe = (r) => E.signes.filter((s) => s.rangee === r).sort((a, b) => a.ordre - b.ordre);
+// Une lacune automatique supprimée est gardée, masquée (ignoree), pour qu'elle ne soit pas recréée.
+const visibles = () => E.signes.filter((s) => !s.ignoree);
+const rangees = () => [...new Set([1, 2, 3, 4, ...visibles().map((s) => s.rangee)])].sort((a, b) => a - b);
+const signesDe = (r) => visibles().filter((s) => s.rangee === r).sort((a, b) => a.ordre - b.ordre);
+const ignoreesDe = (r) => E.signes.filter((s) => s.ignoree && s.rangee === r);
 const retenue = (s) => (s.alternatives || []).find((a) => !a.ecartee);
 
 // Avis sur un candidat : probable, possible ou exclu. Les probables passent en tête.
@@ -115,11 +118,30 @@ function fixerAvis(a, avis, raison) {
   }
 }
 
-// Ajoute une ou plusieurs lettres (« ΝΗΜ », « Ν, Η ») avec un même avis ; une lettre déjà
+// Lit une saisie de candidats : chaque lettre est un candidat (« ΝΗ » = Ν, Η), sauf entre
+// parenthèses, où les lettres forment un seul candidat (« Ν(ΛΙ) » = Ν, ΛΙ : le signe vaut alors
+// une lettre ou deux).
+function lireCandidats(texte) {
+  const res = [];
+  let groupe = null;
+  for (const c of (texte || '').normalize('NFC')) {
+    if (c === '(') groupe = '';
+    else if (c === ')') { if (groupe) res.push(groupe); groupe = null; }
+    else if (/\p{L}/u.test(c)) { if (groupe !== null) groupe += c; else res.push(c); }
+  }
+  if (groupe) res.push(groupe);
+  return [...new Set(res)];
+}
+// Forme de saisie d'un candidat (inverse de lireCandidats).
+const saisieCandidat = (l) => ([...l].filter((c) => /\p{L}/u.test(c)).length > 1 ? `(${l})` : l);
+// Nombre de lettres que représente un candidat.
+const nbLettres = (l) => Math.max(1, [...(l || '')].filter((c) => /\p{L}/u.test(c)).length);
+
+// Ajoute une ou plusieurs lettres (« ΝΗΜ », « Ν, Η », « Ν(ΛΙ) ») avec un même avis ; une lettre déjà
 // proposée change d'avis et garde ses arguments.
 function ajouterCandidats(s, texte, avis, argument = '') {
   s.alternatives ||= [];
-  const lettres = [...new Set([...(texte || '').normalize('NFC')].filter((c) => /\p{L}/u.test(c)))];
+  const lettres = lireCandidats(texte);
   for (const lettre of lettres) {
     let a = s.alternatives.find((x) => x.lettre === lettre);
     if (!a) {
@@ -160,7 +182,7 @@ function nomSigne(s) {
 }
 
 function largeurMoyenne() {
-  const v = E.signes.filter((s) => s.type !== 'lacune' && +s.mesures?.largeur_mm > 0).map((s) => +s.mesures.largeur_mm);
+  const v = E.signes.filter((s) => s.type !== 'lacune' && +s.mesures?.largeur_mm > 0).map((s) => +s.mesures.largeur_mm / nbLettres(retenue(s)?.lettre));
   return v.length ? { moyenne: v.reduce((a, b) => a + b) / v.length, n: v.length } : null;
 }
 
@@ -174,11 +196,28 @@ function positionFin(s) {
     if (x.type === 'lacune') {
       min += x.lacune?.min ?? 0;
       max = x.lacune?.max == null || max === null ? null : max + x.lacune.max;
-    } else { min += 1; if (max !== null) max += 1; }
+    } else { const e = etendue(x); min += e.min; if (max !== null) max += e.max; if (fusionPossible(x)) min -= 1; }
   }
+  // Si ce signe ne fait qu'un avec son voisin de droite, il occupe la même place que lui.
+  if (s.type !== 'lacune' && fusionPossible(s)) min -= 1;
   if (s.type === 'lacune') return { min: min + 1, max: max === null ? null : max + (s.lacune?.max ?? 1) };
-  return { min: min + 1, max: max === null ? null : max + 1 };
+  return { min: min + 1, max: max === null ? null : max + etendue(s).max };
 }
+
+// Nombre de lettres que peut représenter un signe, d'après ses candidats non exclus.
+function etendue(s) {
+  const n = (s.alternatives || []).filter((a) => !a.ecartee).map((a) => nbLettres(a.lettre));
+  return n.length ? { min: Math.min(...n), max: Math.max(...n) } : { min: 1, max: 1 };
+}
+
+// Signe immédiatement à droite, s'il s'agit d'un signe (pas d'une lacune).
+function voisinDroit(s) {
+  const l = signesDe(s.rangee);
+  const v = l[l.findIndex((x) => x.id === s.id) + 1];
+  return v && v.type !== 'lacune' ? v : null;
+}
+// Ce signe et celui de droite pourraient ne former qu'une seule lettre.
+const fusionPossible = (s) => !!(s.fusion && voisinDroit(s));
 
 function positionTexte(s) {
   const { min, max } = positionFin(s);
@@ -282,12 +321,17 @@ function vueTranscription() {
         'Les rangées sont alignées sur la fin de ligne, connue : les positions se comptent depuis la droite (fin −1 = dernière lettre). Deux signes consécutifs sans lacune entre eux sont réputés contigus ; mettez une lacune avant la fin de ligne s\'il en manque. ',
         lm ? `Largeur moyenne mesurée d'une lettre : ${lm.moyenne.toFixed(2)} mm (${lm.n} signes).` : 'Aucune largeur de lettre mesurée pour l\'instant.')),
     rangees().map((r) => h('div', { class: 'rangee' },
-      h('div', { class: 'rangee-titre' }, `Rangée ${r}`, restitutionRangee(r)),
+      h('div', { class: 'rangee-titre' }, `Rangée ${r}`, restitutionRangee(r),
+        ignoreesDe(r).length ? h('button', { class: 'lien', title: 'Laisser de nouveau le calcul estimer les lacunes de cette rangée', onclick: () => retablirLacunes(r) },
+          ` · rétablir ${ignoreesDe(r).length} lacune(s) automatique(s) supprimée(s)`) : null),
       h('div', { class: 'tuiles' },
         h('div', { class: 'ajouts', title: 'Ajouter à gauche des signes déjà placés' },
           h('button', { onclick: () => creerEtSelectionner(nouveauSigne(r, ordreDebut(r))) }, '+ signe ←'),
           h('button', { onclick: () => creerEtSelectionner(nouveauSigne(r, ordreDebut(r), 'lacune')) }, '+ lacune ←')),
-        signesDe(r).map(tuile),
+        signesDe(r).map((s) => [tuile(s), fusionPossible(s)
+          ? h('button', { class: 'lien-fusion', title: `${nomSigne(s)} et ${nomSigne(voisinDroit(s))} pourraient ne former qu'une seule lettre${s.fusion.lettres ? ` (${s.fusion.lettres})` : ''}`, onclick: () => selectionner(s.id) },
+            h('span', {}, '⁀'), h('small', { class: 'grec' }, s.fusion.lettres || '1 ?'))
+          : null]),
         h('div', { class: 'fin-ligne', title: 'Fin de ligne (connue)' })))),
     h('div', { class: 'ajouts' },
       h('button', { onclick: () => creerEtSelectionner(nouveauSigne(Math.max(...rangees()) + 1, 1)) }, '+ rangée')));
@@ -320,6 +364,7 @@ function tuile(s) {
       montrer ? alts.map((a, i) => [i ? ' / ' : '', h('span', { class: `cand-${avisDe(a)}` }, a.lettre)]) : (exclus.length ? '' : '\u00a0'),
       exclus.length ? h('span', { class: 'exclus', title: 'Exclus' }, `${montrer ? ' ' : ''}≠${exclus.join('')}`) : null),
     h('span', { class: 'position' }, positionTexte(s)),
+    etendue(s).max > 1 ? h('span', { class: 'position double', title: 'Ce signe peut représenter plusieurs lettres' }, etendue(s).min === etendue(s).max ? `${etendue(s).max} lettres` : `${etendue(s).min} ou ${etendue(s).max} lettres`) : null,
     s.fin_mm != null ? h('span', { class: 'position', title: s.fin_provisoire ? 'Échelle provisoire' : null }, `${s.fin_provisoire ? '≈ ' : ''}${fr(s.fin_mm)} mm`) : null,
     h('span', { class: 'compte' },
       pour ? h('span', { class: 'pour' }, `+${pour}`) : null,
@@ -383,6 +428,14 @@ async function deplacer(s, sens) {
 }
 
 async function supprimerSigne(s) {
+  if (s.type === 'lacune' && s.auto) {
+    // Gardée masquée : sinon le calcul la recréerait aussitôt.
+    Object.assign(s, { auto: false, ignoree: true });
+    ui.signe = null;
+    await sauver('signes', s, false);
+    await recalculerTout(true);
+    return toast('Lacune automatique supprimée (rétablissable depuis le titre de la rangée).');
+  }
   const ps = preuvesDe(s.id);
   if (!confirm(`Supprimer ${nomSigne(s)}${ps.length ? ` et ses ${ps.length} preuve(s)` : ''} ? (Récupérable dans Git tant que rien n'est enregistré, ou via l'historique.)`)) return;
   for (const p of ps) await supprimer('preuves', p.id);
@@ -391,11 +444,19 @@ async function supprimerSigne(s) {
   await recalculerTout(true);
 }
 
+async function retablirLacunes(r) {
+  for (const s of ignoreesDe(r)) await supprimer('signes', s.id);
+  await recalculerTout(true);
+}
+
 function panneauLacune(s, maj) {
   const l = s.lacune || (s.lacune = {});
   const lm = largeurMoyenne();
   const suggestion = lm && l.largeur_mm ? l.largeur_mm / lm.moyenne : null;
+  const im = s.zone ? image(s.zone.image) : null;
   return h('section', {},
+    s.zone ? h('p', { class: 'aide' }, `Marquée sur « ${im?.titre || im?.fichier || 'image'} » : position et largeur suivent le cadre, la ligne et l'échelle. `,
+      im && ui.vue !== 'images' ? h('button', { class: 'lien', onclick: () => { location.hash = `#/images/${im.id}`; } }, 'voir sur l\'image') : null) : null,
     h('div', { class: 'grille2' },
       champ('Lettres min.', h('input', { type: 'number', min: 0, value: l.min ?? '', onchange: (e) => maj(() => (l.min = nombre(e.target.value)))() })),
       champ('Lettres max.', h('input', { type: 'number', min: 0, value: l.max ?? '', onchange: (e) => maj(() => (l.max = nombre(e.target.value)))() })),
@@ -409,7 +470,7 @@ function panneauLacune(s, maj) {
 function panneauSigne(s, maj) {
   s.alternatives ||= [];
   s.mesures ||= {};
-  const nouvelle = traduireGrec(h('input', { class: 'grec saisie-lettre saisie-multiple', placeholder: 'ΝΗ', maxlength: 24, autocomplete: 'off' }));
+  const nouvelle = traduireGrec(h('input', { class: 'grec saisie-lettre saisie-multiple', placeholder: 'Ν(ΛΙ)', maxlength: 24, autocomplete: 'off' }));
   const argument = h('textarea', { rows: 2, placeholder: 'Pourquoi ? (traits visibles ou absents, images, comparaison avec d\'autres signes) — pour une exclusion : le motif' });
   const ajouter = (avis) => async () => {
     if (!ajouterCandidats(s, nouvelle.value, avis, argument.value.trim())) return toast('Indiquez au moins une lettre.', true);
@@ -430,12 +491,19 @@ function panneauSigne(s, maj) {
       s.alternatives.length ? h('ol', { class: 'alternatives' }, s.alternatives.map((a, i) => alternative(s, a, i))) : h('p', { class: 'aide' }, 'Aucune lecture proposée.'),
       h('div', { class: 'ajout-alt' },
         h('div', { class: 'palette' }, [...PALETTE].map((c) => h('button', { type: 'button', class: 'grec', onclick: () => { nouvelle.value += c; nouvelle.focus(); } }, c))),
-        h('div', { class: 'ligne' }, nouvelle, h('small', {}, 'Une ou plusieurs lettres. Saisie latine convertie (q = Θ, c = Ξ, y = Ψ, w = Ω, j = Ϲ)')),
+        h('div', { class: 'ligne' }, nouvelle,
+          h('button', { type: 'button', title: 'Regroupe les lettres saisies en un seul candidat de plusieurs lettres (ce signe pourrait en être deux)', onclick: () => {
+            const l = [...nouvelle.value].filter((c) => /\p{L}/u.test(c)).join('');
+            nouvelle.value = l ? `(${l})` : '(';
+            nouvelle.focus();
+          } }, '( ) deux lettres'),
+          h('small', {}, 'Une lettre par candidat ; entre parenthèses, un candidat de deux lettres : Ν(ΛΙ) = Ν ou ΛΙ. Saisie latine convertie (q = Θ, c = Ξ, y = Ψ, w = Ω, j = Ϲ)')),
         argument,
         h('div', { class: 'boutons-avis' },
           h('button', { class: 'primaire', onclick: ajouter('probable') }, 'Probable'),
           h('button', { onclick: ajouter('possible') }, 'Possible'),
           h('button', { class: 'exclure', onclick: ajouter('exclue') }, 'Exclure')))),
+    sectionFusion(s),
     h('section', {},
       h('h3', {}, 'Mesures et notes'),
       h('div', { class: 'grille2' },
@@ -444,6 +512,33 @@ function panneauSigne(s, maj) {
       champ('Notes', h('textarea', { rows: 3, value: s.notes || '', onchange: (e) => maj(() => (s.notes = e.target.value))() }))),
     galerie(s),
   ];
+}
+
+// Ce signe et son voisin de droite : deux lettres, ou peut-être une seule.
+function sectionFusion(s) {
+  const v = voisinDroit(s);
+  if (!v) return s.fusion ? h('section', {}, h('h3', {}, 'Une seule lettre avec le signe de droite ?'),
+    h('p', { class: 'aide' }, 'Ce signe n\'a plus de signe directement à sa droite : l\'hypothèse est sans effet. ',
+      h('button', { class: 'lien', onclick: async () => { delete s.fusion; await sauver('signes', s); } }, 'la retirer'))) : null;
+  const f = s.fusion;
+  const lettres = traduireGrec(h('input', { class: 'grec', value: f?.lettres || '', placeholder: 'ΜΝ', maxlength: 12, autocomplete: 'off',
+    onchange: async (e) => { f.lettres = [...e.target.value].filter((c) => /\p{L}/u.test(c)).join(''); await sauver('signes', s); } }));
+  return h('section', {},
+    h('h3', {}, 'Une seule lettre avec le signe de droite ?'),
+    h('label', { class: 'case' },
+      h('input', { type: 'checkbox', checked: !!f, onchange: async (e) => {
+        if (e.target.checked) s.fusion = { lettres: '', note: '', auteur: E.auteur, date: maintenant() };
+        else delete s.fusion;
+        await sauver('signes', s);
+      } }),
+      ' Ce signe et ', h('button', { class: 'lien', onclick: () => selectionner(v.id) }, h('span', { class: 'grec' }, nomSigne(v))),
+      ' pourraient ne former qu\'une seule lettre'),
+    f ? [
+      h('p', { class: 'aide' }, 'Les positions à gauche deviennent des fourchettes (une lettre de moins au plus). Chaque signe garde ses propres candidats pour la lecture en deux lettres.'),
+      champ('Lettre(s) possibles si un seul signe', lettres, 'ex. ΜΝ = Μ ou Ν'),
+      champ('Argument', h('textarea', { rows: 2, value: f.note || '', placeholder: 'Pourquoi un seul signe ? (espacement, traits continus…)',
+        onchange: async (e) => { f.note = e.target.value; await sauver('signes', s); } })),
+    ] : null);
 }
 
 function alternative(s, a, i) {
@@ -571,7 +666,7 @@ const CHAMPS_IMAGE = [
   ['tifxyz', 'Chemin tifxyz'], ['notes', 'Notes', true],
 ];
 
-const OUTILS = { cadre: 'Cadrer une lettre', ligne: 'Tracer une ligne', echelle: 'Tracer l\'échelle' };
+const OUTILS = { cadre: 'Cadrer une lettre', lacune: 'Marquer une lacune', ligne: 'Tracer une ligne', echelle: 'Tracer l\'échelle' };
 const SVG = 'http://www.w3.org/2000/svg';
 function svg(tag, attrs = {}, ...enfants) {
   const el = document.createElementNS(SVG, tag);
@@ -625,6 +720,10 @@ function aideOutil(im, lignes, k) {
     ];
   }
   if (ui.outil === 'echelle') return 'Cliquez les deux extrémités de la barre d\'échelle (1 cm par défaut).';
+  if (ui.outil === 'lacune') return [
+    'Glissez sur l\'espace où des lettres sont perdues, d\'un bord à l\'autre de la lacune : le nombre de lettres est estimé d\'après sa largeur. Elle remplace les lacunes automatiques qu\'elle recouvre.',
+    !lignes.length ? h('span', { class: 'alerte' }, ' Tracez d\'abord les lignes.') : null,
+  ];
   return [
     'Glissez autour d\'une lettre ; cliquez sur un cadre pour ouvrir son signe.',
     !lignes.length ? h('span', { class: 'alerte' }, ' Tracez d\'abord les lignes.') : null,
@@ -660,6 +759,12 @@ function vueImage() {
       return h('button', { class: 'etiquette-ligne', style: `left:${fin.x * 100}%;top:${fin.y * 100}%`, title: 'Fin de ligne — cliquer pour modifier', onclick: () => editerLigne(l) }, `R?${l.rangee} ‖`);
     }),
     im.echelle ? h('span', { class: 'etiquette-echelle', style: `left:${(im.echelle.x1 + im.echelle.x2) * 50}%;top:${(im.echelle.y1 + im.echelle.y2) * 50}%` }, `${fr(im.echelle.mm)} mm`) : null,
+    E.signes.filter((s) => s.zone?.image === im.id && !s.ignoree).map((s) => h('button', {
+      class: `cadre zone-lacune${ui.signe === s.id ? ' choisi' : ''}`,
+      style: `left:${s.zone.cadre.x * 100}%;top:${s.zone.cadre.y * 100}%;width:${s.zone.cadre.l * 100}%;height:${s.zone.cadre.h * 100}%`,
+      title: `Lacune R${s.rangee} ${lacuneTexte(s)}`,
+      onclick: () => (ui.outil === 'cadre' || ui.outil === 'lacune' ? selectionner(s.id) : null),
+    }, h('span', {}, lacuneTexte(s)))),
     cadres.map((p) => {
       const s = signe(p.signe);
       return h('button', {
@@ -699,7 +804,7 @@ function activerDessin(zone, im, trace) {
   zone.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || e.target.closest('.cadre, .etiquette-ligne')) return;
     e.preventDefault();
-    if (ui.outil !== 'cadre') {
+    if (ui.outil !== 'cadre' && ui.outil !== 'lacune') {
       const p = pos(e);
       const b = zone.getBoundingClientRect();
       const der = ui.trace[ui.trace.length - 1];
@@ -718,7 +823,7 @@ function activerDessin(zone, im, trace) {
     }
     try { zone.setPointerCapture(e.pointerId); } catch { /* pointeur synthétique */ }
     depart = pos(e);
-    rect = h('div', { class: 'cadre en-cours' });
+    rect = h('div', { class: `cadre en-cours${ui.outil === 'lacune' ? ' zone-lacune' : ''}` });
     zone.append(rect);
   });
   zone.addEventListener('dblclick', () => { if (ui.outil === 'ligne') terminerTrace(); });
@@ -738,9 +843,31 @@ function activerDessin(zone, im, trace) {
     if (cadre.l < 0.004 || cadre.h < 0.004) { rect.remove(); return; }
     for (const kk in cadre) cadre[kk] = +cadre[kk].toFixed(5);
     const lg = ligneProche(E, im, cadre);
+    if (ui.outil === 'lacune') { rect.remove(); marquerLacune(im, cadre, lg); return; }
     editerPreuve({ id: nouvelId('p'), image: im.id, cadre, ligne: lg?.id || null, signe: null, sens: 'pour', lettre: '', qualite: 3, commentaire: '' }, true)
       .finally(() => rect.remove());
   });
+}
+
+// Crée une lacune positionnée d'après un cadre tracé sur une image.
+async function marquerLacune(im, cadre, lg) {
+  if (!lg) return toast('Cette lacune n\'est sur aucune ligne tracée : tracez d\'abord la ligne.', true);
+  const geo = geometrieCadre(E, im.id, lg.id, cadre);
+  if (!geo) return toast('Taille de l\'image inconnue : position non calculée.', true);
+  const s = nouveauSigne(geo.rangee, -geo.fin_mm, 'lacune');
+  s.zone = { image: im.id, ligne: lg.id, cadre };
+  const pas = pasLettre(E);
+  const larg = Math.round(geo.largeur_mm * 10) / 10;
+  s.lacune.largeur_mm = larg;
+  if (pas) {
+    const n = geo.largeur_mm / pas;
+    s.lacune.min = Math.max(1, Math.floor(n * 0.8));
+    s.lacune.max = Math.max(s.lacune.min, Math.ceil(n * 1.2));
+    s.lacune.note = `Marquée sur « ${im.titre || im.fichier} » : ${fr(larg)} mm ÷ pas moyen ${fr(pas, 2)} mm ≈ ${fr(n)} lettres${geo.provisoire ? ' (échelle provisoire)' : ''}.`;
+  } else s.lacune.note = `Marquée sur « ${im.titre || im.fichier} » : ${fr(larg)} mm. Aucune largeur de lettre connue pour estimer le nombre de lettres.`;
+  ui.signe = s.id; ui.preuve = null; ui.historique = null;
+  await sauver('signes', s, false);
+  await recalculerTout(true);
 }
 
 async function terminerTrace() {
@@ -824,7 +951,7 @@ async function supprimerImage(im) {
 }
 
 window.addEventListener('keydown', (e) => {
-  if (ui.vue !== 'images' || ui.outil === 'cadre' || $('#dialogue').open || e.target.closest?.('input, textarea, select')) return;
+  if (ui.vue !== 'images' || ui.outil === 'cadre' || ui.outil === 'lacune' || $('#dialogue').open || e.target.closest?.('input, textarea, select')) return;
   if (e.key === 'Enter') { e.preventDefault(); terminerTrace(); }
   else if (e.key === 'Escape') { ui.trace = []; rendre(); }
   else if (e.key === 'Backspace') { e.preventDefault(); ui.trace.pop(); rendre(); }
@@ -841,7 +968,7 @@ function editerPreuve(p, nouvelle = false) {
     const choixSigne = h('select', { required: true });
     const info = h('small', {});
     const statut = h('select', {}, Object.entries(STATUTS).map(([kk, v]) => h('option', { value: kk }, v)));
-    const lettre = traduireGrec(h('input', { class: 'grec saisie-lettre saisie-multiple', value: p.lettre || '', maxlength: 12, list: 'lettres-signe', placeholder: 'Ν', autocomplete: 'off' }));
+    const lettre = traduireGrec(h('input', { class: 'grec saisie-lettre saisie-multiple', value: saisieCandidat(p.lettre || ''), maxlength: 24, list: 'lettres-signe', placeholder: 'Ν', autocomplete: 'off' }));
     const possibles = traduireGrec(h('input', { class: 'grec saisie-multiple', maxlength: 24, placeholder: 'ΗΜ', autocomplete: 'off' }));
     const exclus = traduireGrec(h('input', { class: 'grec saisie-multiple', maxlength: 24, placeholder: 'ΛΔ', autocomplete: 'off' }));
     const liste = h('datalist', { id: 'lettres-signe' });
@@ -863,7 +990,7 @@ function editerPreuve(p, nouvelle = false) {
     };
     const majSigne = () => {
       const s = signe(choixSigne.value);
-      liste.replaceChildren(...(s?.alternatives || []).map((a) => h('option', { value: a.lettre })));
+      liste.replaceChildren(...(s?.alternatives || []).map((a) => h('option', { value: saisieCandidat(a.lettre) })));
       statut.value = s?.statut || 'pointee';
     };
     const proposer = () => {
@@ -903,7 +1030,7 @@ function editerPreuve(p, nouvelle = false) {
       }
       ajouterCandidats(s, exclus.value, 'exclue', `d'après ${nomImage}${comm.value.trim() ? ` : ${comm.value.trim()}` : ''}`);
       s.statut = trace ? 'trace' : statut.value;
-      const premiere = [...probables].find((c) => /\p{L}/u.test(c)) || '';
+      const premiere = lireCandidats(probables)[0] || '';
       Object.assign(p, { signe: s.id, ligne: choixLigne.value || false, sens: sens.value, lettre: premiere, qualite: +qualite.value, commentaire: comm.value.trim() });
       if (nouvelle) { p.auteur = E.auteur; p.date = maintenant(); }
       ui.signe = s.id; ui.preuve = p.id;
@@ -915,7 +1042,7 @@ function editerPreuve(p, nouvelle = false) {
       h('h2', {}, nouvelle ? 'Nouveau cadre' : 'Modifier le cadre'),
       h('div', { class: 'grille2' },
         champ('Ligne', choixLigne),
-        champ('Lettre lue ou probables', lettre, 'ΝΗ = deux probables · ? = non lue · . = trace (suivi de probables : .ΝΗ)')), liste,
+        champ('Lettre lue ou probables', lettre, 'ΝΗ = deux probables · (ΛΙ) = deux lettres en un signe · ? = non lue · . = trace (suivi de probables : .ΝΗ)')), liste,
       h('div', { class: 'grille2' },
         champ('Autres candidats possibles', possibles),
         champ('Candidats exclus', exclus, 'motif : le commentaire ci-dessous')),
@@ -971,7 +1098,7 @@ function restitutionRangee(r) {
 
 function contexte() {
   return {
-    E, h, leyde, lacuneTexte, signesDe, rangees, retenue, preuvesDe, image, signe, positionTexte, positionFin,
+    E, h, leyde, lacuneTexte, etendue, voisinDroit, fusionPossible, signesDe, rangees, retenue, preuvesDe, image, signe, positionTexte, positionFin,
     vignette, chargerImage, STATUTS, SENS, STATUTS_RESTITUTION, POINT, dateCourte, rangeeObj, sauver, champ, toast,
     rendre, rafraichirGit, ajouterCandidats,
   };

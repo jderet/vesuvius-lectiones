@@ -135,6 +135,16 @@ export const geometriePreuve = (E, p) => (p.ligne ? geometrieCadre(E, p.image, p
 
 export const largeurSigne = (s) => +s.mesures?.largeur_mm || s.largeur_cadre_mm || 0;
 
+// Pas moyen d'une lettre (largeur moyenne des signes placés + environ 20 % d'interlettre), en mm.
+// Un signe lu comme deux lettres compte pour deux.
+const lettresRetenues = (s) => Math.max(1, [...((s.alternatives || []).find((a) => !a.ecartee)?.lettre || '')].filter((c) => /\p{L}/u.test(c)).length);
+export function pasLettre(E) {
+  const ss = E.signes.filter((s) => s.type !== 'lacune' && s.fin_mm != null && largeurSigne(s) > 0);
+  if (!ss.length) return null;
+  const n = ss.reduce((t, s) => t + lettresRetenues(s), 0);
+  return (ss.reduce((t, s) => t + largeurSigne(s), 0) / n) * 1.2;
+}
+
 // Signe déjà placé le plus proche de la position d'un nouveau cadre, sur la même rangée,
 // en écartant les signes qui ont déjà un cadre sur cette image.
 export function signeCorrespondant(E, geo, imageId, preuveId) {
@@ -164,7 +174,19 @@ export function recalculer(E, auteur, date) {
     geos.get(p.signe).push(g);
   }
   for (const s of E.signes) {
-    if (s.type === 'lacune') continue;
+    if (s.type === 'lacune') {
+      // Lacune marquée sur une image : sa position suit la ligne et l'échelle.
+      const g = s.zone ? geometrieCadre(E, s.zone.image, s.zone.ligne, s.zone.cadre) : null;
+      if (!g) continue;
+      const fin = r2(g.fin_mm), larg = Math.round(g.largeur_mm * 10) / 10;
+      if (s.fin_mm !== fin || s.ordre !== -fin || s.rangee !== g.rangee || s.lacune?.largeur_mm !== larg || !!s.fin_provisoire !== g.provisoire) {
+        s.lacune ||= {};
+        Object.assign(s, { fin_mm: fin, ordre: -fin, rangee: g.rangee, fin_provisoire: g.provisoire });
+        s.lacune.largeur_mm = larg;
+        maj.push(s);
+      }
+      continue;
+    }
     const gs = geos.get(s.id);
     if (gs?.length) {
       const fiables = gs.filter((g) => !g.provisoire);
@@ -189,12 +211,12 @@ export function recalculer(E, auteur, date) {
 
   // Lacunes : entre deux signes placés et entre le dernier signe et la fin de ligne.
   const places = E.signes.filter((s) => s.type !== 'lacune' && s.fin_mm != null);
-  const ws = places.map(largeurSigne).filter((v) => v > 0);
+  const pas = pasLettre(E);
   const voulues = new Map();
-  if (ws.length) {
-    const pas = moyenne(ws) * 1.2; // largeur moyenne + environ 20 % d'interlettre
+  if (pas) {
     for (const r of new Set(places.map((s) => s.rangee))) {
       const l = places.filter((s) => s.rangee === r).sort((a, b) => b.fin_mm - a.fin_mm); // de gauche à droite
+      // Lacunes saisies, marquées sur une image ou automatiques supprimées (ignoree) : elles bloquent l'estimation.
       const verrouillees = E.signes.filter((s) => s.type === 'lacune' && s.rangee === r && !s.auto);
       for (let i = 0; i < l.length; i++) {
         const a = l[i], b = l[i + 1];
@@ -203,7 +225,9 @@ export function recalculer(E, auteur, date) {
         const ecart = g - d;
         const n = ecart / pas;
         if (n < 0.7) continue;
-        if (verrouillees.some((v) => -v.ordre <= g && -v.ordre >= d)) continue;
+        if (verrouillees.some((v) => (v.zone && v.fin_mm != null
+          ? v.fin_mm - v.lacune.largeur_mm / 2 < g && v.fin_mm + v.lacune.largeur_mm / 2 > d
+          : -v.ordre <= g && -v.ordre >= d))) continue;
         const c = (g + d) / 2;
         const min = Math.max(1, Math.floor(n * 0.8));
         const max = Math.max(min, Math.ceil(n * 1.2));

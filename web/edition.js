@@ -66,8 +66,10 @@ const lieu = (c, s) => `${c.positionTexte(s)}${s.etiquette ? ` (${s.etiquette})`
 // Entrée d'apparat d'un signe, ou null s'il n'y a rien à signaler.
 function entreeApparat(c, s) {
   const { ret, possibles, ecartees } = alternativesDe(c, s);
-  if (!possibles.length && !ecartees.length) return null;
+  const fusion = c.fusionPossible(s) ? { avec: c.leyde(c.voisinDroit(s)), lettres: s.fusion.lettres || '' } : null;
+  if (!possibles.length && !ecartees.length && !fusion) return null;
   return {
+    fusion,
     lieu: lieu(c, s),
     lemme: s.statut === 'trace' ? 'trace' : c.leyde(s),
     probables: possibles.filter(estProbable).map((a) => a.lettre),
@@ -85,6 +87,7 @@ function texteApparat(e) {
   if (e.possibles.length) parties.push(`${ou}peut-être ${e.possibles.join(' ou ')}`);
   if (parties.length) t += ` : ${parties.join(' ; ')}`;
   if (e.ecartees.length) t += ` ; ${e.ecartees.map((x) => `${x.lettre} exclu${x.raison ? ` (${x.raison})` : ''}`).join(' ; ')}`;
+  if (e.fusion) t += ` ; avec ${e.fusion.avec}, peut-être une seule lettre${e.fusion.lettres ? ` (${[...e.fusion.lettres].join(' ou ')})` : ''}`;
   return t;
 }
 
@@ -239,6 +242,7 @@ function ficheSigne(c, s) {
         h('div', { class: 'ed-qui' }, [
           s.statut === 'trace' ? 'trace illisible' : ret ? `${c.STATUTS[s.statut]}` : 'sans lecture',
           s.fin_mm != null ? `${fr(s.fin_mm)} mm de la fin de ligne` : '', mesures, `${ps.length} preuve(s)`].filter(Boolean).join(' · ')))),
+    c.fusionPossible(s) ? h('p', { class: 'ed-qui' }, `Avec le signe suivant (${c.leyde(c.voisinDroit(s))}), peut-être une seule lettre${s.fusion.lettres ? ` : ${[...s.fusion.lettres].join(' ou ')}` : ''}${s.fusion.note ? `. ${s.fusion.note}` : ''}`) : null,
     ret || possibles.length || ecartees.length ? h('ol', { class: 'ed-alts' },
       ret ? alt(ret, 'retenue') : null,
       possibles.map((a) => alt(a, roleDe(a))),

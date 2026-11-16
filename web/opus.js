@@ -9,6 +9,7 @@ Ta tâche : proposer des mots ou des restitutions compatibles avec les lettres v
 Règles :
 - Respecte les lettres sûres. Pour une lettre douteuse, préfère les candidats probables, puis les possibles. Une lettre exclue ne doit être réintroduite que si tu l'argumentes explicitement dans « contestations ».
 - Les nombres de lettres des lacunes sont des estimations (fourchettes) : reste dans la fourchette ou dis pourquoi tu en sors.
+- Un signe peut représenter une lettre ou deux (ligature ou lettres serrées) : ses candidats le disent. Dans « lettres », un signe peut recevoir deux lettres. Inversement, deux signes voisins peuvent n'être qu'une lettre : donne-la alors au premier et \"\" (chaîne vide) au second.
 - Si des images sont jointes, regarde-les avec l'outil Read avant de répondre ; elles peuvent te faire contester une lecture.
 - Classe tes propositions de la plus vraisemblable à la moins vraisemblable, et donne-en plusieurs quand le texte le permet, y compris partielles (un seul mot sûr vaut mieux qu'une phrase inventée).
 - Pour chaque mot rare ou décisif, cite des attestations précises (auteur, œuvre, passage ; Philodème en priorité, sinon d'autres auteurs, ou les dictionnaires LSJ, Montanari). N'invente jamais une référence : si tu n'es pas sûr d'un passage, écris « à vérifier ».
@@ -88,6 +89,9 @@ function decrireSigne(c, s) {
   if (exclus.length) parties.push(`exclus : ${exclus.map((a) => `${a.lettre}${a.raison ? ` (${a.raison})` : ''}`).join(', ')}`);
   const args = alts.filter((a) => a.argument && !a.ecartee).map((a) => `${a.lettre} : ${a.argument}`);
   if (args.length) parties.push(`arguments : ${args.join(' ; ')}`);
+  const e = c.etendue(s);
+  if (c.fusionPossible(s)) parties.push(`pourrait ne former qu'une seule lettre avec le signe suivant [${c.voisinDroit(s).id}]${s.fusion.lettres ? ` (alors ${[...s.fusion.lettres].join(' ou ')})` : ''}${s.fusion.note ? ` : ${s.fusion.note}` : ''}`);
+  if (e.max > 1) parties.push(e.min === e.max ? `ce signe vaut ${e.max} lettres` : `ce signe peut valoir ${e.min} ou ${e.max} lettres`);
   if (s.notes) parties.push(`note : ${s.notes}`);
   return parties.join(' ; ');
 }
@@ -424,7 +428,7 @@ function carteProposition(c, a, p, i) {
   const ajouterLettre = async (id, lettre, raison) => {
     const s = c.signe(id);
     if (!s) return c.toast('Signe inconnu.', true);
-    c.ajouterCandidats(s, lettre, 'possible', `${origine}${raison ? ` : ${raison}` : ''}.`);
+    c.ajouterCandidats(s, `(${lettre})`, 'possible', `${origine}${raison ? ` : ${raison}` : ''}.`);
     etat.ouvert = a.id;
     await c.sauver('signes', s);
     c.toast(`${lettre} ajouté comme candidat possible.`);
@@ -458,6 +462,7 @@ function carteProposition(c, a, p, i) {
     h('p', {}, p.sens),
     p.lettres.length ? h('div', { class: 'opus-lettres' }, h('strong', {}, 'Lettres supposées : '),
       p.lettres.map((x) => {
+        if (!x.lettre) return h('span', { class: 'opus-lettre', title: nomSigneId(c, x.signe) }, `${nomSigneId(c, x.signe)} `, h('em', {}, 'fondu avec le signe précédent'));
         const e = etatLettre(c, x.signe, x.lettre);
         return h('span', { class: `opus-lettre et-${e}`, title: nomSigneId(c, x.signe) },
           h('span', { class: 'grec' }, x.lettre), ` ${nomSigneId(c, x.signe)} `,

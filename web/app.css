@@ -326,3 +326,10 @@ label.bouton:hover { border-color: var(--accent); }
 .opus-formulaire .opus-envoi + .opus-envoi { margin-top: 8px; }
 .opus-import { display: grid; gap: 8px; justify-items: start; border: 1px dashed var(--accent); border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
 .opus-import textarea { width: 100%; font-family: ui-monospace, monospace; font-size: 12px; }
+.cadre.zone-lacune { border: 2px dashed var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.cadre.zone-lacune span { background-color: var(--accent); }
+.tuile .position.double { color: var(--accent); font-weight: 600; }
+.lien-fusion { display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 -5px; padding: 0 2px; border: none; background: none; color: var(--accent); cursor: pointer; z-index: 1; }
+.lien-fusion span { font-size: 22px; line-height: 1; }
+.lien-fusion small { font-size: 11px; }
+.case { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
