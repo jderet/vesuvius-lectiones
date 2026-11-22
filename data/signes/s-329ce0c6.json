@@ -16,6 +16,24 @@
       "ecartee": false,
       "raison": "",
       "avis": "probable"
+    },
+    {
+      "lettre": "Ψ",
+      "argument": "",
+      "auteur": "jderet",
+      "date": "2026-11-16T07:43:31.421Z",
+      "ecartee": false,
+      "raison": "",
+      "avis": "possible"
+    },
+    {
+      "lettre": "Υ",
+      "argument": "",
+      "auteur": "jderet",
+      "date": "2026-11-16T07:43:39.471Z",
+      "ecartee": false,
+      "raison": "",
+      "avis": "possible"
     }
   ],
   "mesures": {
@@ -24,7 +42,7 @@
   },
   "notes": "",
   "modifie_par": "jderet",
-  "modifie_le": "2026-11-14T20:32:07.933Z",
+  "modifie_le": "2026-11-16T07:43:39.471Z",
   "fin_mm": 14.77,
   "largeur_cadre_mm": 3.19,
   "fin_provisoire": true
